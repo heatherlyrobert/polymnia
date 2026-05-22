@@ -249,7 +249,7 @@ poly_tags__unit      (char *a_question, int i)
    snprintf (unit_answer, LEN_RECD, "TAGS unit        : question unknown");
    /*---(complex)------------------------*/
    if (strcmp (a_question, "entry"     )     == 0) {
-      FUNCS_by_index     (i, &u);
+      FUNCS_by_index     (i, &u, NULL, NULL, NULL);
       if (u != NULL) {
          sprintf  (t, "[%.20s]", u->c_name);
          if (u->c_work != NULL)  snprintf (unit_answer, LEN_RECD, "TAGS entry  (%2d) : %-22.22s %3d  %c  work   %3d  %3d", i, t, u->c_line, u->c_type, u->WORK_BEG, u->WORK_END);
@@ -257,7 +257,7 @@ poly_tags__unit      (char *a_question, int i)
       } else                     snprintf (unit_answer, LEN_RECD, "TAGS entry  (%2d) : %-22.22s   -  -  -        -    -" , i, t);
    }
    else if (strcmp (a_question, "stats"     )     == 0) {
-      FUNCS_by_index     (i, &u);
+      FUNCS_by_index     (i, &u, NULL, NULL, NULL);
       if (u != NULL) {
          sprintf  (t, "[%.20s]", u->c_name);
          snprintf (unit_answer, LEN_RECD, "TAGS stats  (%2d) : %-22.22s     ·   ·   %3d %3d %3d %3d %3d %3d", i, t, u->COUNT_LINES, u->COUNT_EMPTY, u->COUNT_DOCS, u->COUNT_DEBUG, u->COUNT_CODE, u->COUNT_SLOCL);

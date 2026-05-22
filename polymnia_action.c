@@ -39,33 +39,33 @@
 /*====================------------------------------------====================*/
 static void  o___DATABASE________o () { return; }
 
-char
-poly_action__read       (void)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   int         c           =    0;
-   /*---(header)-------------------------*/
-   DEBUG_PROG   yLOG_enter   (__FUNCTION__);
-   /*---(read the database)--------------*/
-   rc = poly_db_read ();
-   DEBUG_PROG   yLOG_value   ("read_full"  , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(check results)------------------*/
-   c = PROJS_count     ();
-   DEBUG_PROG   yLOG_point   ("c"          , c);
-   --rce;  if (c <= 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(complete)-----------------------*/
-   DEBUG_PROG   yLOG_exit    (__FUNCTION__);
-   return 0;
-}
+/*> char                                                                              <* 
+ *> poly_action__read       (void)                                                    <* 
+ *> {                                                                                 <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                       <* 
+ *>    char        rce         =  -10;                                                <* 
+ *>    char        rc          =    0;                                                <* 
+ *>    int         c           =    0;                                                <* 
+ *>    /+---(header)-------------------------+/                                       <* 
+ *>    DEBUG_PROG   yLOG_enter   (__FUNCTION__);                                      <* 
+ *>    /+---(read the database)--------------+/                                       <* 
+ *>    rc = poly_db_read ();                                                          <* 
+ *>    DEBUG_PROG   yLOG_value   ("read_full"  , rc);                                 <* 
+ *>    --rce;  if (rc < 0) {                                                          <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+ *>       return rce;                                                                 <* 
+ *>    }                                                                              <* 
+ *>    /+---(check results)------------------+/                                       <* 
+ *>    c = PROJS_count     ();                                                        <* 
+ *>    DEBUG_PROG   yLOG_point   ("c"          , c);                                  <* 
+ *>    --rce;  if (c <= 0) {                                                          <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+ *>       return rce;                                                                 <* 
+ *>    }                                                                              <* 
+ *>    /+---(complete)-----------------------+/                                       <* 
+ *>    DEBUG_PROG   yLOG_exit    (__FUNCTION__);                                      <* 
+ *>    return 0;                                                                      <* 
+ *> }                                                                                 <*/
 
 /*> char                                                                              <* 
  *> poly_action__write      (void)                                                    <* 
@@ -102,173 +102,173 @@ poly_action__read       (void)
 /*====================------------------------------------====================*/
 static void  o___GATHER__________o () { return; }
 
-char
-poly_action__gather     (tPROJ *a_proj)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   tFILE      *x_file      = NULL;
-   char        t           [LEN_HUND]  = "";
-   char        s           [LEN_LABEL] = "";
-   /*---(header)-------------------------*/
-   DEBUG_PROG   yLOG_enter   (__FUNCTION__);
-   /*---(produce global files)-----------*/
-   rc  = FILES_gather        (a_proj, 'y');
-   DEBUG_PROG   yLOG_value   ("review"     , rc);
-   --rce;  if (rc < 0) {
-      yURG_msg ('f', "could not review directory");
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   yURG_msg ('-', "identified %d files requiring analysis", a_proj->j_icount);
-   /*---(check for empty result)---------*/
-   --rce;  if (a_proj->j_icount == 0) {
-      yURG_msg ('f', "no files, so removing project");
-      rc = PROJS_remove     (&a_proj);
-      DEBUG_PROG   yLOG_value   ("remove"     , rc);
-      if (rc < 0) {
-         DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
-      }
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return 0;
-   }
-   /*---(main loop)----------------------*/
-   yURG_msg ('-', "analyze code files, externals, and memory footprint");
-   DEBUG_PROG   yLOG_note    ("review all tags and code");
-   x_file = a_proj->j_ihead;
-   DEBUG_PROG   yLOG_point   ("x_file"    , x_file);
-   while (x_file != NULL) {
-      DEBUG_PROG   yLOG_info    ("NAME"      , x_file->i_name);
-      if (strchr ("ch", x_file->i_type) != NULL) {
-         rc = poly_vars_inventory (x_file);               /*   gobal/file variable and macro definitions  */
-         DEBUG_PROG   yLOG_value   ("vars"      , rc);
-         rc = poly_tags_inventory (x_file);               /*   prototypes, functions/locals      */
-         DEBUG_PROG   yLOG_value   ("inventory" , rc);
-         rc = poly_code_review    (x_file);
-         DEBUG_PROG   yLOG_value   ("review"    , rc);
-         rc = FILES_footprint     (x_file);
-         DEBUG_PROG   yLOG_value   ("footprint" , rc);
-      } else {
-         rc = poly_units_inventory (x_file);
-         DEBUG_PROG   yLOG_value   ("inventory" , rc);
-      }
-      x_file = x_file->i_next;
-      DEBUG_PROG   yLOG_point   ("x_file"    , x_file);
-   }
-   /*---(git status)---------------------*/
-   rc = PROJS_git     (a_proj);
-   /*---(executable)---------------------*/
-   rc = PROJS_footprint     (a_proj);
-   /*---(prepare for use)----------------*/
-   DEBUG_PROG   yLOG_note    ("prepare for use");
-   rc = poly_btree_prepare_all ();
-   DEBUG_PROG   yLOG_value   ("prepare"    , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(function calls)-----------------*/
-   DEBUG_PROG   yLOG_note    ("review function calls");
-   rc = poly_extern_review ();
-   /*---(summarize)----------------------*/
-   rc = PROG_summarize (a_proj);
-   ystrl4main (a_proj->COUNT_LINES, s , 0, 'c', '-', LEN_TERSE);
-   ystrlcpy   (t, "lines "  , LEN_HUND);
-   ystrlcat   (t, s         , LEN_HUND);
-   ystrl4main (a_proj->COUNT_EMPTY, s , 0, 'c', '-', LEN_TERSE);
-   ystrlcat   (t, ", empty ", LEN_HUND);
-   ystrlcat   (t, s         , LEN_HUND);
-   ystrl4main (a_proj->COUNT_DOCS , s , 0, 'c', '-', LEN_TERSE);
-   ystrlcat   (t, ", docs  ", LEN_HUND);
-   ystrlcat   (t, s         , LEN_HUND);
-   ystrl4main (a_proj->COUNT_DEBUG, s , 0, 'c', '-', LEN_TERSE);
-   ystrlcat   (t, ", debug ", LEN_HUND);
-   ystrlcat   (t, s         , LEN_HUND);
-   ystrl4main (a_proj->COUNT_CODE , s , 0, 'c', '-', LEN_TERSE);
-   ystrlcat   (t, ", code  ", LEN_HUND);
-   ystrlcat   (t, s         , LEN_HUND);
-   ystrl4main (a_proj->COUNT_SLOCL, s , 0, 'c', '-', LEN_TERSE);
-   ystrlcat   (t, ", slocl ", LEN_HUND);
-   ystrlcat   (t, s         , LEN_HUND);
-   yURG_msg ('-', "%s", t);
-   yURG_msg ('-', "verified %d files, %d functions, %d ylibs", a_proj->COUNT_FILES, a_proj->COUNT_FUNCS, a_proj->COUNT_YLIBS);
-   ystrlcpy (t, a_proj->j_codesize, LEN_HUND);
-   ystrltrim (t, ySTR_SINGLE, LEN_HUND);
-   yURG_msg ('-', "evaluated as å%sæ", t);
-   yURG_msg ('-', "project read and verified successfully ");
-   yURG_msg (' ', "");
-   /*---(complete)-----------------------*/
-   DEBUG_PROG   yLOG_exit    (__FUNCTION__);
-   return 0;
-}
+/*> char                                                                                                                             <* 
+ *> poly_action__gather     (tPROJ *a_proj)                                                                                          <* 
+ *> {                                                                                                                                <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                                                                      <* 
+ *>    char        rce         =  -10;                                                                                               <* 
+ *>    char        rc          =    0;                                                                                               <* 
+ *>    tFILE      *x_file      = NULL;                                                                                               <* 
+ *>    char        t           [LEN_HUND]  = "";                                                                                     <* 
+ *>    char        s           [LEN_LABEL] = "";                                                                                     <* 
+ *>    /+---(header)-------------------------+/                                                                                      <* 
+ *>    DEBUG_PROG   yLOG_enter   (__FUNCTION__);                                                                                     <* 
+ *>    /+---(produce global files)-----------+/                                                                                      <* 
+ *>    rc  = FILES_gather        (a_proj, 'y');                                                                                      <* 
+ *>    DEBUG_PROG   yLOG_value   ("review"     , rc);                                                                                <* 
+ *>    --rce;  if (rc < 0) {                                                                                                         <* 
+ *>       yURG_msg ('f', "could not review directory");                                                                              <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                                                                             <* 
+ *>       return rce;                                                                                                                <* 
+ *>    }                                                                                                                             <* 
+ *>    yURG_msg ('-', "identified %d files requiring analysis", a_proj->j_icount);                                                   <* 
+ *>    /+---(check for empty result)---------+/                                                                                      <* 
+ *>    --rce;  if (a_proj->j_icount == 0) {                                                                                          <* 
+ *>       yURG_msg ('f', "no files, so removing project");                                                                           <* 
+ *>       rc = PROJS_remove     (&a_proj);                                                                                           <* 
+ *>       DEBUG_PROG   yLOG_value   ("remove"     , rc);                                                                             <* 
+ *>       if (rc < 0) {                                                                                                              <* 
+ *>          DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                                                                          <* 
+ *>          return rce;                                                                                                             <* 
+ *>       }                                                                                                                          <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                                                                             <* 
+ *>       return 0;                                                                                                                  <* 
+ *>    }                                                                                                                             <* 
+ *>    /+---(main loop)----------------------+/                                                                                      <* 
+ *>    yURG_msg ('-', "analyze code files, externals, and memory footprint");                                                        <* 
+ *>    DEBUG_PROG   yLOG_note    ("review all tags and code");                                                                       <* 
+ *>    x_file = a_proj->j_ihead;                                                                                                     <* 
+ *>    DEBUG_PROG   yLOG_point   ("x_file"    , x_file);                                                                             <* 
+ *>    while (x_file != NULL) {                                                                                                      <* 
+ *>       DEBUG_PROG   yLOG_info    ("NAME"      , x_file->i_name);                                                                  <* 
+ *>       if (strchr ("ch", x_file->i_type) != NULL) {                                                                               <* 
+ *>          rc = poly_vars_inventory (x_file);               /+   gobal/file variable and macro definitions  +/                     <* 
+ *>          DEBUG_PROG   yLOG_value   ("vars"      , rc);                                                                           <* 
+ *>          rc = poly_tags_inventory (x_file);               /+   prototypes, functions/locals      +/                              <* 
+ *>          DEBUG_PROG   yLOG_value   ("inventory" , rc);                                                                           <* 
+ *>          rc = poly_code_review    (x_file);                                                                                      <* 
+ *>          DEBUG_PROG   yLOG_value   ("review"    , rc);                                                                           <* 
+ *>          rc = FILES_footprint     (x_file);                                                                                      <* 
+ *>          DEBUG_PROG   yLOG_value   ("footprint" , rc);                                                                           <* 
+ *>       } else {                                                                                                                   <* 
+ *>          rc = poly_units_inventory (x_file);                                                                                     <* 
+ *>          DEBUG_PROG   yLOG_value   ("inventory" , rc);                                                                           <* 
+ *>       }                                                                                                                          <* 
+ *>       x_file = x_file->i_next;                                                                                                   <* 
+ *>       DEBUG_PROG   yLOG_point   ("x_file"    , x_file);                                                                          <* 
+ *>    }                                                                                                                             <* 
+ *>    /+---(git status)---------------------+/                                                                                      <* 
+ *>    rc = PROJS_git     (a_proj);                                                                                                  <* 
+ *>    /+---(executable)---------------------+/                                                                                      <* 
+ *>    rc = PROJS_footprint     (a_proj);                                                                                            <* 
+ *>    /+---(prepare for use)----------------+/                                                                                      <* 
+ *>    DEBUG_PROG   yLOG_note    ("prepare for use");                                                                                <* 
+ *>    rc = poly_btree_prepare_all ();                                                                                               <* 
+ *>    DEBUG_PROG   yLOG_value   ("prepare"    , rc);                                                                                <* 
+ *>    --rce;  if (rc < 0) {                                                                                                         <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                                                                             <* 
+ *>       return rce;                                                                                                                <* 
+ *>    }                                                                                                                             <* 
+ *>    /+---(function calls)-----------------+/                                                                                      <* 
+ *>    DEBUG_PROG   yLOG_note    ("review function calls");                                                                          <* 
+ *>    rc = poly_extern_review ();                                                                                                   <* 
+ *>    /+---(summarize)----------------------+/                                                                                      <* 
+ *>    rc = PROG_summarize (a_proj);                                                                                                 <* 
+ *>    ystrl4main (a_proj->COUNT_LINES, s , 0, 'c', '-', LEN_TERSE);                                                                 <* 
+ *>    ystrlcpy   (t, "lines "  , LEN_HUND);                                                                                         <* 
+ *>    ystrlcat   (t, s         , LEN_HUND);                                                                                         <* 
+ *>    ystrl4main (a_proj->COUNT_EMPTY, s , 0, 'c', '-', LEN_TERSE);                                                                 <* 
+ *>    ystrlcat   (t, ", empty ", LEN_HUND);                                                                                         <* 
+ *>    ystrlcat   (t, s         , LEN_HUND);                                                                                         <* 
+ *>    ystrl4main (a_proj->COUNT_DOCS , s , 0, 'c', '-', LEN_TERSE);                                                                 <* 
+ *>    ystrlcat   (t, ", docs  ", LEN_HUND);                                                                                         <* 
+ *>    ystrlcat   (t, s         , LEN_HUND);                                                                                         <* 
+ *>    ystrl4main (a_proj->COUNT_DEBUG, s , 0, 'c', '-', LEN_TERSE);                                                                 <* 
+ *>    ystrlcat   (t, ", debug ", LEN_HUND);                                                                                         <* 
+ *>    ystrlcat   (t, s         , LEN_HUND);                                                                                         <* 
+ *>    ystrl4main (a_proj->COUNT_CODE , s , 0, 'c', '-', LEN_TERSE);                                                                 <* 
+ *>    ystrlcat   (t, ", code  ", LEN_HUND);                                                                                         <* 
+ *>    ystrlcat   (t, s         , LEN_HUND);                                                                                         <* 
+ *>    ystrl4main (a_proj->COUNT_SLOCL, s , 0, 'c', '-', LEN_TERSE);                                                                 <* 
+ *>    ystrlcat   (t, ", slocl ", LEN_HUND);                                                                                         <* 
+ *>    ystrlcat   (t, s         , LEN_HUND);                                                                                         <* 
+ *>    yURG_msg ('-', "%s", t);                                                                                                      <* 
+ *>    yURG_msg ('-', "verified %d files, %d functions, %d ylibs", a_proj->COUNT_FILES, a_proj->COUNT_FUNCS, a_proj->COUNT_YLIBS);   <* 
+ *>    ystrlcpy (t, a_proj->j_codesize, LEN_HUND);                                                                                   <* 
+ *>    ystrltrim (t, ySTR_SINGLE, LEN_HUND);                                                                                         <* 
+ *>    yURG_msg ('-', "evaluated as å%sæ", t);                                                                                       <* 
+ *>    yURG_msg ('-', "project read and verified successfully ");                                                                    <* 
+ *>    yURG_msg (' ', "");                                                                                                           <* 
+ *>    /+---(complete)-----------------------+/                                                                                      <* 
+ *>    DEBUG_PROG   yLOG_exit    (__FUNCTION__);                                                                                     <* 
+ *>    return 0;                                                                                                                     <* 
+ *> }                                                                                                                                <*/
 
-char
-poly_action__here       (void)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   tPROJ      *x_proj      = NULL;
-   tFILE      *x_file      = NULL;
-   /*---(header)-------------------------*/
-   DEBUG_PROG   yLOG_enter   (__FUNCTION__);
-   /*---(setup project)------------------*/
-   rc  = PROJS_here        (&x_proj);
-   DEBUG_PROG   yLOG_value   ("proj_here"  , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_PROG   yLOG_point   ("x_proj"     , x_proj);
-   --rce;  if (x_proj == NULL) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(save off)-----------------------*/
-   my.g_proj = x_proj;
-   x_proj->j_written = my.runtime;
-   /*---(analyze project)----------------*/
-   rc = poly_action__gather (x_proj);
-   DEBUG_PROG   yLOG_value   ("gather"     , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   yURG_msg ('-', "%d files, %d functions, %d ylibs", x_proj->COUNT_FILES, x_proj->COUNT_FUNCS, x_proj->COUNT_YLIBS);
-   /*---(complete)-----------------------*/
-   DEBUG_PROG   yLOG_exit    (__FUNCTION__);
-   return 0;
-}
+/*> char                                                                                                                    <* 
+ *> poly_action__here       (void)                                                                                          <* 
+ *> {                                                                                                                       <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                                                             <* 
+ *>    char        rce         =  -10;                                                                                      <* 
+ *>    char        rc          =    0;                                                                                      <* 
+ *>    tPROJ      *x_proj      = NULL;                                                                                      <* 
+ *>    tFILE      *x_file      = NULL;                                                                                      <* 
+ *>    /+---(header)-------------------------+/                                                                             <* 
+ *>    DEBUG_PROG   yLOG_enter   (__FUNCTION__);                                                                            <* 
+ *>    /+---(setup project)------------------+/                                                                             <* 
+ *>    rc  = PROJS_here        (&x_proj);                                                                                   <* 
+ *>    DEBUG_PROG   yLOG_value   ("proj_here"  , rc);                                                                       <* 
+ *>    --rce;  if (rc < 0) {                                                                                                <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                                                                    <* 
+ *>       return rce;                                                                                                       <* 
+ *>    }                                                                                                                    <* 
+ *>    DEBUG_PROG   yLOG_point   ("x_proj"     , x_proj);                                                                   <* 
+ *>    --rce;  if (x_proj == NULL) {                                                                                        <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                                                                    <* 
+ *>       return rce;                                                                                                       <* 
+ *>    }                                                                                                                    <* 
+ *>    /+---(save off)-----------------------+/                                                                             <* 
+ *>    my.g_proj = x_proj;                                                                                                  <* 
+ *>    x_proj->j_written = my.runtime;                                                                                      <* 
+ *>    /+---(analyze project)----------------+/                                                                             <* 
+ *>    /+> rc = poly_action__gather (x_proj);                                             <+/                               <* 
+ *>    DEBUG_PROG   yLOG_value   ("gather"     , rc);                                                                       <* 
+ *>    --rce;  if (rc < 0) {                                                                                                <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                                                                    <* 
+ *>       return rce;                                                                                                       <* 
+ *>    }                                                                                                                    <* 
+ *>    yURG_msg ('-', "%d files, %d functions, %d ylibs", x_proj->COUNT_FILES, x_proj->COUNT_FUNCS, x_proj->COUNT_YLIBS);   <* 
+ *>    /+---(complete)-----------------------+/                                                                             <* 
+ *>    DEBUG_PROG   yLOG_exit    (__FUNCTION__);                                                                            <* 
+ *>    return 0;                                                                                                            <* 
+ *> }                                                                                                                       <*/
 
-char
-poly_action_whoami      (void)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   tPROJ      *x_proj      = NULL;
-   /*---(header)-------------------------*/
-   DEBUG_PROG   yLOG_enter   (__FUNCTION__);
-   /*---(setup project)------------------*/
-   rc  = PROJS_here        (&x_proj);
-   DEBUG_PROG   yLOG_value   ("proj_here"  , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_PROG   yLOG_point   ("x_proj"     , x_proj);
-   --rce;  if (x_proj == NULL) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(save off)-----------------------*/
-   my.g_proj = x_proj;
-   /*---(complete)-----------------------*/
-   DEBUG_PROG   yLOG_exit    (__FUNCTION__);
-   return 0;
-}
+/*> char                                                                              <* 
+ *> poly_action_whoami      (void)                                                    <* 
+ *> {                                                                                 <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                       <* 
+ *>    char        rce         =  -10;                                                <* 
+ *>    char        rc          =    0;                                                <* 
+ *>    tPROJ      *x_proj      = NULL;                                                <* 
+ *>    /+---(header)-------------------------+/                                       <* 
+ *>    DEBUG_PROG   yLOG_enter   (__FUNCTION__);                                      <* 
+ *>    /+---(setup project)------------------+/                                       <* 
+ *>    rc  = PROJS_here        (&x_proj);                                             <* 
+ *>    DEBUG_PROG   yLOG_value   ("proj_here"  , rc);                                 <* 
+ *>    --rce;  if (rc < 0) {                                                          <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+ *>       return rce;                                                                 <* 
+ *>    }                                                                              <* 
+ *>    DEBUG_PROG   yLOG_point   ("x_proj"     , x_proj);                             <* 
+ *>    --rce;  if (x_proj == NULL) {                                                  <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+ *>       return rce;                                                                 <* 
+ *>    }                                                                              <* 
+ *>    /+---(save off)-----------------------+/                                       <* 
+ *>    my.g_proj = x_proj;                                                            <* 
+ *>    /+---(complete)-----------------------+/                                       <* 
+ *>    DEBUG_PROG   yLOG_exit    (__FUNCTION__);                                      <* 
+ *>    return 0;                                                                      <* 
+ *> }                                                                                 <*/
 
 
 
@@ -509,35 +509,35 @@ static void  o___DRIVERS_________o () { return; }
                                                 *>    return 0;                                                                                         <* 
                                                 *> }                                                                                                    <*/
 
-char
-poly_action_search      (void)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   tPROJ      *x_proj      = NULL;
-   /*---(header)-------------------------*/
-   DEBUG_PROG   yLOG_enter   (__FUNCTION__);
-   /*---(read the database)--------------*/
-   rc = poly_db_read ();
-   DEBUG_PROG   yLOG_value   ("read_full"  , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(get first project)--------------*/
-   rc = ySORT_by_cursor (B_PROJ, YDLST_HEAD, &x_proj, NULL);
-   DEBUG_PROG   yLOG_point   ("x_proj"     , x_proj);
-   --rce;  if (x_proj == NULL) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(report)-------------------------*/
-   rc = poly_rptg_htags (x_proj);
-   /*---(complete)-----------------------*/
-   DEBUG_PROG   yLOG_exit    (__FUNCTION__);
-   return 0;
-}
+/*> char                                                                              <* 
+ *> poly_action_search      (void)                                                    <* 
+ *> {                                                                                 <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                       <* 
+ *>    char        rce         =  -10;                                                <* 
+ *>    char        rc          =    0;                                                <* 
+ *>    tPROJ      *x_proj      = NULL;                                                <* 
+ *>    /+---(header)-------------------------+/                                       <* 
+ *>    DEBUG_PROG   yLOG_enter   (__FUNCTION__);                                      <* 
+ *>    /+---(read the database)--------------+/                                       <* 
+ *>    rc = poly_db_read ();                                                          <* 
+ *>    DEBUG_PROG   yLOG_value   ("read_full"  , rc);                                 <* 
+ *>    --rce;  if (rc < 0) {                                                          <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+ *>       return rce;                                                                 <* 
+ *>    }                                                                              <* 
+ *>    /+---(get first project)--------------+/                                       <* 
+ *>    rc = ySORT_by_cursor (B_PROJ, YDLST_HEAD, &x_proj, NULL);                      <* 
+ *>    DEBUG_PROG   yLOG_point   ("x_proj"     , x_proj);                             <* 
+ *>    --rce;  if (x_proj == NULL) {                                                  <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+ *>       return rce;                                                                 <* 
+ *>    }                                                                              <* 
+ *>    /+---(report)-------------------------+/                                       <* 
+ *>    rc = poly_rptg_htags (x_proj);                                                 <* 
+ *>    /+---(complete)-----------------------+/                                       <* 
+ *>    DEBUG_PROG   yLOG_exit    (__FUNCTION__);                                      <* 
+ *>    return 0;                                                                      <* 
+ *> }                                                                                 <*/
 
 
 /*> char                                                                                                 <* 
@@ -696,197 +696,197 @@ poly_action_search      (void)
  *>    return 0;                                                                                                <* 
  *> }                                                                                                           <*/
 
-char
-poly_action_extern      (void)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   tEXTERN    *x_ext       = NULL;
-   int         x_len       =    0;
-   /*---(header)-------------------------*/
-   DEBUG_PROG   yLOG_enter   (__FUNCTION__);
-   /*---(setup project)------------------*/
-   DEBUG_PROG   yLOG_info    ("g_extern"      , my.g_extern);
-   x_len = strlen (my.g_extern);
-   DEBUG_PROG   yLOG_value   ("x_len"      , x_len);
-   --rce;  if (x_len <= 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(read database)------------------*/
-   rc = poly_db_read     ();
-   DEBUG_PROG   yLOG_value   ("db_read"    , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(find target)--------------------*/
-   poly_extern_by_name (my.g_extern, &x_ext);
-   DEBUG_PROG   yLOG_point   ("x_ext"      , x_ext);
-   --rce;  if (x_ext == NULL) {
-      DEBUG_PROG   yLOG_exit    (__FUNCTION__);
-      return 0;
-   }
-   DEBUG_PROG   yLOG_point   ("->name"     , x_ext->name);
-   /*---(read database)------------------*/
-   rc = poly_rptg_extern (x_ext);
-   DEBUG_PROG   yLOG_value   ("rptg"       , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(complete)-----------------------*/
-   DEBUG_PROG   yLOG_exit    (__FUNCTION__);
-   return 0;
-}
+/*> char                                                                              <* 
+ *> poly_action_extern      (void)                                                    <* 
+ *> {                                                                                 <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                       <* 
+ *>    char        rce         =  -10;                                                <* 
+ *>    char        rc          =    0;                                                <* 
+ *>    tEXTERN    *x_ext       = NULL;                                                <* 
+ *>    int         x_len       =    0;                                                <* 
+ *>    /+---(header)-------------------------+/                                       <* 
+ *>    DEBUG_PROG   yLOG_enter   (__FUNCTION__);                                      <* 
+ *>    /+---(setup project)------------------+/                                       <* 
+ *>    DEBUG_PROG   yLOG_info    ("g_extern"      , my.g_extern);                     <* 
+ *>    x_len = strlen (my.g_extern);                                                  <* 
+ *>    DEBUG_PROG   yLOG_value   ("x_len"      , x_len);                              <* 
+ *>    --rce;  if (x_len <= 0) {                                                      <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+ *>       return rce;                                                                 <* 
+ *>    }                                                                              <* 
+ *>    /+---(read database)------------------+/                                       <* 
+ *>    rc = poly_db_read     ();                                                      <* 
+ *>    DEBUG_PROG   yLOG_value   ("db_read"    , rc);                                 <* 
+ *>    --rce;  if (rc < 0) {                                                          <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+ *>       return rce;                                                                 <* 
+ *>    }                                                                              <* 
+ *>    /+---(find target)--------------------+/                                       <* 
+ *>    EXTERN_by_name      (my.g_extern, &x_ext);                                     <* 
+ *>    DEBUG_PROG   yLOG_point   ("x_ext"      , x_ext);                              <* 
+ *>    --rce;  if (x_ext == NULL) {                                                   <* 
+ *>       DEBUG_PROG   yLOG_exit    (__FUNCTION__);                                   <* 
+ *>       return 0;                                                                   <* 
+ *>    }                                                                              <* 
+ *>    DEBUG_PROG   yLOG_point   ("->name"     , x_ext->name);                        <* 
+ *>    /+---(read database)------------------+/                                       <* 
+ *>    rc = poly_rptg_extern (x_ext);                                                 <* 
+ *>    DEBUG_PROG   yLOG_value   ("rptg"       , rc);                                 <* 
+ *>    --rce;  if (rc < 0) {                                                          <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+ *>       return rce;                                                                 <* 
+ *>    }                                                                              <* 
+ *>/+---(complete)-----------------------+/                                       <* 
+ *>    DEBUG_PROG   yLOG_exit    (__FUNCTION__);                                      <* 
+ *>    return 0;                                                                      <* 
+ *> }                                                                                 <*/
 
-char
-poly_action_libuse      (void)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   tEXTERN    *x_extern    = NULL;
-   int         x_len       =    0;
-   /*---(header)-------------------------*/
-   DEBUG_PROG   yLOG_enter   (__FUNCTION__);
-   /*---(setup project)------------------*/
-   DEBUG_PROG   yLOG_info    ("g_libuse"      , my.g_libuse);
-   x_len = strlen (my.g_libuse);
-   DEBUG_PROG   yLOG_value   ("x_len"      , x_len);
-   --rce;  if (x_len <= 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(read database)------------------*/
-   rc = poly_db_read     ();
-   DEBUG_PROG   yLOG_value   ("db_read"    , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(find targets)-------------------*/
-   rc = ySORT_by_cursor (B_EXTERN, YDLST_HEAD, &x_extern, NULL);
-   DEBUG_PROG   yLOG_point   ("x_extern"   , x_extern);
-   while (x_extern != NULL) {
-      if (strcmp (x_extern->elib->name, my.g_libuse) == 0) {
-         rc = poly_rptg_extern (x_extern);
-      }
-      rc = ySORT_by_cursor (B_EXTERN, YDLST_NEXT, &x_extern, NULL);
-      DEBUG_PROG   yLOG_point   ("x_extern"   , x_extern);
-   }
-   /*---(complete)-----------------------*/
-   DEBUG_PROG   yLOG_exit    (__FUNCTION__);
-   return 0;
-}
+/*> char                                                                              <* 
+ *> poly_action_libuse      (void)                                                    <* 
+ *> {                                                                                 <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                       <* 
+ *>    char        rce         =  -10;                                                <* 
+ *>    char        rc          =    0;                                                <* 
+ *>    tEXTERN    *x_extern    = NULL;                                                <* 
+ *>    int         x_len       =    0;                                                <* 
+ *>    /+---(header)-------------------------+/                                       <* 
+ *>    DEBUG_PROG   yLOG_enter   (__FUNCTION__);                                      <* 
+ *>    /+---(setup project)------------------+/                                       <* 
+ *>    DEBUG_PROG   yLOG_info    ("g_libuse"      , my.g_libuse);                     <* 
+ *>    x_len = strlen (my.g_libuse);                                                  <* 
+ *>    DEBUG_PROG   yLOG_value   ("x_len"      , x_len);                              <* 
+ *>    --rce;  if (x_len <= 0) {                                                      <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+ *>       return rce;                                                                 <* 
+ *>    }                                                                              <* 
+ *>    /+---(read database)------------------+/                                       <* 
+ *>    rc = poly_db_read     ();                                                      <* 
+ *>    DEBUG_PROG   yLOG_value   ("db_read"    , rc);                                 <* 
+ *>    --rce;  if (rc < 0) {                                                          <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+ *>       return rce;                                                                 <* 
+ *>    }                                                                              <* 
+ *>    /+---(find targets)-------------------+/                                       <* 
+ *>    rc = ySORT_by_cursor (B_EXTERN, YDLST_HEAD, &x_extern, NULL);                  <* 
+ *>    DEBUG_PROG   yLOG_point   ("x_extern"   , x_extern);                           <* 
+ *>    while (x_extern != NULL) {                                                     <* 
+ *>       if (strcmp (x_extern->elib->name, my.g_libuse) == 0) {                      <* 
+ *>          rc = poly_rptg_extern (x_extern);                                        <* 
+ *>       }                                                                           <* 
+ *>       rc = ySORT_by_cursor (B_EXTERN, YDLST_NEXT, &x_extern, NULL);               <* 
+ *>       DEBUG_PROG   yLOG_point   ("x_extern"   , x_extern);                        <* 
+ *>    }                                                                              <* 
+ *>    /+---(complete)-----------------------+/                                       <* 
+ *>    DEBUG_PROG   yLOG_exit    (__FUNCTION__);                                      <* 
+ *>    return 0;                                                                      <* 
+ *> }                                                                                 <*/
 
-char
-poly_action_vars        (void)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   tPROJ      *x_proj      = NULL;
-   tFUNC      *x_func      = NULL;
-   int         x_len       =    0;
-   /*---(header)-------------------------*/
-   DEBUG_PROG   yLOG_enter   (__FUNCTION__);
-   DEBUG_PROG   yLOG_info    ("g_hint"        , my.g_hint);
-   /*---(read database)------------------*/
-   rc = poly_action__here ();
-   DEBUG_PROG   yLOG_value   ("generate"   , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(get project)--------------------*/
-   rc = ySORT_by_cursor (B_PROJ, YDLST_HEAD, &x_proj, NULL);
-   DEBUG_PROG   yLOG_point   ("x_proj"     , x_proj);
-   --rce;  if (x_proj == NULL) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(get function)-------------------*/
-   rc = FUNCS_in_proj_by_hint (x_proj, my.g_hint, &x_func);
-   DEBUG_PROG   yLOG_value   ("find"       , rc);
-   DEBUG_PROG   yLOG_point   ("x_func"     , x_func);
-   --rce;  if (rc < 0 || x_func == NULL) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(headers)------------------------*/
-   printf ("##/usr/local/bin/polymnia --vars\n");
-   printf ("##\n");
-   printf ("##   polymnia-hymnos (many praises) greek muse and protector of divine hymns, dancing, geometry, and grammar\n");
-   printf ("##   version %s, %s\n", P_VERNUM, P_VERTXT);
-   printf ("##   vars/macros reporting for use with vim-ide\n");
-   printf ("##   project  : %s\n", x_proj->j_name);
-   printf ("##   file     : %s\n", x_func->c_file->i_name);
-   printf ("##   function : %s\n", x_func->c_name);
-   printf ("##   hint     : %s\n", x_func->c_hint);
-   printf ("##   header   : %d\n", x_func->c_line);
-   printf ("##   beg      : %d\n", x_func->c_beg);
-   printf ("##   end      : %d\n", x_func->c_end);
-   printf ("\n");
-   /*> printf ("line  ---name-------------  beg  end  len    ---library----------  ---found------------  line  t  c  s\n");   <*/
-   poly_vars_header  (CODE_VAR_M);
-   rc = poly_code_driver (x_func->c_file, x_func->c_beg, x_func->c_end, CODE_VAR_M);
-   poly_vars_summary (x_func, CODE_VAR_M);
-   poly_vars_header  (CODE_VAR_V);
-   rc = poly_code_driver (x_func->c_file, x_func->c_beg, x_func->c_end, CODE_VAR_V);
-   poly_vars_summary (x_func, CODE_VAR_V);
-   poly_vars_header  (CODE_VAR_O);
-   rc = poly_code_driver (x_func->c_file, x_func->c_beg, x_func->c_end, CODE_VAR_O);
-   poly_vars_summary (x_func, CODE_VAR_O);
-   poly_vars_list    ();
-   /*---(complete)-----------------------*/
-   DEBUG_PROG   yLOG_exit    (__FUNCTION__);
-   return 0;
-}
+/*> char                                                                                                                                <* 
+ *> poly_action_vars        (void)                                                                                                      <* 
+ *> {                                                                                                                                   <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                                                                         <* 
+ *>    char        rce         =  -10;                                                                                                  <* 
+ *>    char        rc          =    0;                                                                                                  <* 
+ *>    tPROJ      *x_proj      = NULL;                                                                                                  <* 
+ *>    tFUNC      *x_func      = NULL;                                                                                                  <* 
+ *>    int         x_len       =    0;                                                                                                  <* 
+ *>    /+---(header)-------------------------+/                                                                                         <* 
+ *>    DEBUG_PROG   yLOG_enter   (__FUNCTION__);                                                                                        <* 
+ *>    DEBUG_PROG   yLOG_info    ("g_hint"        , my.g_hint);                                                                         <* 
+ *>    /+---(read database)------------------+/                                                                                         <* 
+ *>    /+> rc = poly_action__here ();                                                     <+/                                           <* 
+ *>    DEBUG_PROG   yLOG_value   ("generate"   , rc);                                                                                   <* 
+ *>    --rce;  if (rc < 0) {                                                                                                            <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                                                                                <* 
+ *>       return rce;                                                                                                                   <* 
+ *>    }                                                                                                                                <* 
+ *>    /+---(get project)--------------------+/                                                                                         <* 
+ *>    rc = ySORT_by_cursor (B_PROJ, YDLST_HEAD, &x_proj, NULL);                                                                        <* 
+ *>    DEBUG_PROG   yLOG_point   ("x_proj"     , x_proj);                                                                               <* 
+ *>    --rce;  if (x_proj == NULL) {                                                                                                    <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                                                                                <* 
+ *>       return rce;                                                                                                                   <* 
+ *>    }                                                                                                                                <* 
+ *>    /+---(get function)-------------------+/                                                                                         <* 
+ *>    rc = FUNCS_in_proj_by_hint (x_proj, my.g_hint, &x_func);                                                                         <* 
+ *>    DEBUG_PROG   yLOG_value   ("find"       , rc);                                                                                   <* 
+ *>    DEBUG_PROG   yLOG_point   ("x_func"     , x_func);                                                                               <* 
+ *>    --rce;  if (rc < 0 || x_func == NULL) {                                                                                          <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                                                                                <* 
+ *>       return rce;                                                                                                                   <* 
+ *>    }                                                                                                                                <* 
+ *>    /+---(headers)------------------------+/                                                                                         <* 
+ *>    printf ("##/usr/local/bin/polymnia --vars\n");                                                                                   <* 
+ *>    printf ("##\n");                                                                                                                 <* 
+ *>    printf ("##   polymnia-hymnos (many praises) greek muse and protector of divine hymns, dancing, geometry, and grammar\n");       <* 
+ *>    printf ("##   version %s, %s\n", P_VERNUM, P_VERTXT);                                                                            <* 
+ *>    printf ("##   vars/macros reporting for use with vim-ide\n");                                                                    <* 
+ *>    printf ("##   project  : %s\n", x_proj->j_name);                                                                                 <* 
+ *>    printf ("##   file     : %s\n", x_func->c_file->i_name);                                                                         <* 
+ *>    printf ("##   function : %s\n", x_func->c_name);                                                                                 <* 
+ *>    printf ("##   hint     : %s\n", x_func->c_hint);                                                                                 <* 
+ *>    printf ("##   header   : %d\n", x_func->c_line);                                                                                 <* 
+ *>    printf ("##   beg      : %d\n", x_func->c_beg);                                                                                  <* 
+ *>    printf ("##   end      : %d\n", x_func->c_end);                                                                                  <* 
+ *>    printf ("\n");                                                                                                                   <* 
+ *>    /+> printf ("line  ---name-------------  beg  end  len    ---library----------  ---found------------  line  t  c  s\n");   <+/   <* 
+ *>    poly_vars_header  (CODE_VAR_M);                                                                                                  <* 
+ *>    /+> rc = CODE_from_file   (x_func->c_file, x_func->c_beg, x_func->c_end, CODE_VAR_M);   <+/                                      <* 
+ *>    poly_vars_summary (x_func, CODE_VAR_M);                                                                                          <* 
+ *>    poly_vars_header  (CODE_VAR_V);                                                                                                  <* 
+ *>    /+> rc = CODE_from_file   (x_func->c_file, x_func->c_beg, x_func->c_end, CODE_VAR_V);   <+/                                      <* 
+ *>    poly_vars_summary (x_func, CODE_VAR_V);                                                                                          <* 
+ *>    poly_vars_header  (CODE_VAR_O);                                                                                                  <* 
+ *>    /+> rc = CODE_from_file   (x_func->c_file, x_func->c_beg, x_func->c_end, CODE_VAR_O);   <+/                                      <* 
+ *>    poly_vars_summary (x_func, CODE_VAR_O);                                                                                          <* 
+ *>    poly_vars_list    ();                                                                                                            <* 
+ *>    /+---(complete)-----------------------+/                                                                                         <* 
+ *>    DEBUG_PROG   yLOG_exit    (__FUNCTION__);                                                                                        <* 
+ *>    return 0;                                                                                                                        <* 
+ *> }                                                                                                                                   <*/
 
-char
-poly_action_detail      (void)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   tFUNC      *x_proj      = NULL;
-   tFUNC      *x_func      = NULL;
-   /*---(header)-------------------------*/
-   DEBUG_PROG   yLOG_enter   (__FUNCTION__);
-   /*---(generate tags)------------------*/
-   rc = poly_db_read ();
-   DEBUG_PROG   yLOG_value   ("read"       , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(find project)-------------------*/
-   printf ("project  [%s]\n", my.g_projname);
-   printf ("hint     [%s]\n", my.g_hint);
-   PROJS_by_name      (my.g_projname, &x_proj);
-   DEBUG_PROG   yLOG_point   ("x_proj"     , x_proj);
-   --rce;  if (x_proj == NULL) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_PROG   yLOG_point   ("->name"     , x_proj->c_name);
-   printf ("name     [%s]\n", x_proj->c_name);
-   /*---(find hint)----------------------*/
-   rc = FUNCS_in_proj_by_hint (x_proj, my.g_hint, &x_func);
-   DEBUG_PROG   yLOG_point   ("x_func"     , x_func);
-   if (x_func == NULL) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   printf ("func     [%s]\n", x_func->c_name);
-   /*---(run)----------------------------*/
-   poly_cats_func (x_func);
-   /*---(complete)-----------------------*/
-   DEBUG_PROG   yLOG_exit    (__FUNCTION__);
-   return 0;
-}
+/*> char                                                                              <* 
+ *> poly_action_detail      (void)                                                    <* 
+ *> {                                                                                 <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                       <* 
+ *>    char        rce         =  -10;                                                <* 
+ *>    char        rc          =    0;                                                <* 
+ *>    tFUNC      *x_proj      = NULL;                                                <* 
+ *>    tFUNC      *x_func      = NULL;                                                <* 
+ *>    /+---(header)-------------------------+/                                       <* 
+ *>    DEBUG_PROG   yLOG_enter   (__FUNCTION__);                                      <* 
+ *>    /+---(generate tags)------------------+/                                       <* 
+ *>    rc = poly_db_read ();                                                          <* 
+ *>    DEBUG_PROG   yLOG_value   ("read"       , rc);                                 <* 
+ *>    --rce;  if (rc < 0) {                                                          <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+ *>       return rce;                                                                 <* 
+ *>    }                                                                              <* 
+ *>    /+---(find project)-------------------+/                                       <* 
+ *>    printf ("project  [%s]\n", my.g_projname);                                     <* 
+ *>    printf ("hint     [%s]\n", my.g_hint);                                         <* 
+ *>    PROJS_by_name      (my.g_projname, &x_proj);                                   <* 
+ *>    DEBUG_PROG   yLOG_point   ("x_proj"     , x_proj);                             <* 
+ *>    --rce;  if (x_proj == NULL) {                                                  <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+ *>       return rce;                                                                 <* 
+ *>    }                                                                              <* 
+ *>    DEBUG_PROG   yLOG_point   ("->name"     , x_proj->c_name);                     <* 
+ *>    printf ("name     [%s]\n", x_proj->c_name);                                    <* 
+ *>    /+---(find hint)----------------------+/                                       <* 
+ *>    rc = FUNCS_in_proj_by_hint (x_proj, my.g_hint, &x_func);                       <* 
+ *>    DEBUG_PROG   yLOG_point   ("x_func"     , x_func);                             <* 
+ *>    if (x_func == NULL) {                                                          <* 
+ *>       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+ *>       return rce;                                                                 <* 
+ *>    }                                                                              <* 
+ *>    printf ("func     [%s]\n", x_func->c_name);                                    <* 
+ *>    /+---(run)----------------------------+/                                       <* 
+ *>    poly_cats_func (x_func);                                                       <* 
+ *>    /+---(complete)-----------------------+/                                       <* 
+ *>    DEBUG_PROG   yLOG_exit    (__FUNCTION__);                                      <* 
+ *>    return 0;                                                                      <* 
+ *> }                                                                                 <*/
 
 
 

@@ -135,7 +135,7 @@
  */
 
 
-/*    -  f  g  °
+/*    -  f  g  °   */
 /* HAIR INDICATOR (2 fields)                                            */
 /*   ƒ€€€€€€ uses local (-), file (*) ,or global (°) variables          */
 /*    ƒ€€€€ calls to none (-), file (*), or global (°) functions       */
@@ -159,6 +159,12 @@
 /*> #define     WORK_BEG       work->beg                                              <* 
  *> #define     WORK_END       work->end                                              <* 
  *> #define     WORK_LOCALS    work->locals                                           <*/
+
+
+/*          ================COMPLEXITY==================   =============INTEGRATION==============   ==============WATCH-POINTS===============       */
+/*         å-------p----code------------á--var--á-codeáxæ¬å---------------extern-----------------æ¬åcoá--extern--á-codeá---extern---ámixáunitæ      */
+/*   å···æ¬åyásv²²á²v²á²²²²²²á²²²²á~á²²*á//á////á²²²1²á·æ¬å/////á///á///////á////á///¬á/////á////æ¬å²²á////á/////á²²²²²á///á////////á///á////æ  Ïæ  */
+
 
 static const tySCORE_TB  s_polymnia_table [LEN_FULL] = {
    /*===[[ HAIR ]]================ print======= description========================= style check valid============== ==legend====== ============ ============ ============ ============ ============ ============ ==*/
@@ -200,123 +206,157 @@ static const tySCORE_TB  s_polymnia_table [LEN_FULL] = {
    { 'Ï' , "PSTRUC"   , '·' , '4' , "pstruc"   , "params·as·struct·pointers"        , '+' , ' ' , "?²0-9#"          , "?) WTF       ²) none      1-3) low     4-6) mid     7-9) high    #) huge"                    },
    { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
    /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
-   { 'Ï' , "TOTAL"    , '·' , 'B' , "total"    , "total²lines²(div²5)"              , ' ' , ' ' , "0-9A-Z#"         , "1-4) small   5-9) mod     A-D) full    E-H) large   I-N) huge    O-Z) SCARY   #)JESUS"       },
-   { 'Ï' , "DOCS"     , '·' , '1' , "docs"     , "percent·documentation"            , ' ' , ' ' , "0-9#"            , "0-1) tiny    2-4) avg     5-7) high    #) warning"                                           },
-   { 'Ï' , "DEBUG"    , '·' , '3' , "debug"    , "percent·debugging"                , ' ' , ' ' , "0-9#"            , "0-1) tiny    2-4) avg     5-7) high    #) warning"                                           },
-   { 'Ï' , "CODE"     , '·' , '6' , "code"     , "percent·code"                     , ' ' , ' ' , "0-9#"            , "0-3) low     4-7) avg     8-9) high    #) warning"                                           },
+   { 'Ï' , "TOTAL"    , '·' , 'B' , "total"    , "total²lines²(div²5)"              , ' ' , ' ' , "²~0-9A-Z#"       , "²) none      ~) micro     1-4) small   5-9) mod     A-D) full    E-H) SCARY   I-#)JESUS"     },
    { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
    /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
-   { 'Ï' , "LOCALS"   , '·' , '4' , "locals"   , "number²of²local²vars²defined"     , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) few     4-6) avg     7-9) heavy   A-Z) SCARY   #) JESUS"                   },
-   { 'Ï' , "LSTAT"    , '·' , '1' , "lstat"    , "number·of·locals·also·static"     , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) few     4-6) avg     7-9) heavy   A-Z) SCARY   #) JESUS"                   },
+   { 'Ï' , "DOCS"     , '·' , '1' , "docs"     , "percent·documentation"            , ' ' , ' ' , "²~0-9#*"         , "²) none      ~) micro     1) tiny      2-4) avg     5-7) high    *) all       #) warning"    },
+   { 'Ï' , "DEBUG"    , '·' , '3' , "debug"    , "percent·debugging"                , ' ' , ' ' , "²~0-9#*"         , "²) none      ~) micro     1) tiny      2-4) avg     5-7) high    *) all       #) warning"    },
+   { 'Ï' , "CODE"     , '·' , '6' , "code"     , "percent·code"                     , ' ' , ' ' , "²~0-9#*"         , "²) none      ~) micro     1-3) low     4-7) avg     8-9) high    *) all       #) warning"    },
    { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
    /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
-   { 'Ï' , "LVARS"    , '·' , '4' , "lvars"    , "number²of²local²vars²used"        , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) few     4-6) avg     7-9) heavy   A-Z) SCARY   #) JESUS"                   },
-   { 'Ï' , "FVARS"    , '·' , '2' , "fvars"    , "number·of·file/static·vars²used"  , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) few     4-6) avg     7-9) heavy   A-Z) SCARY   #) JESUS"                   },
-   { 'Ï' , "GVARS"    , '·' , '3' , "gvars"    , "number·of·global·vars·used"       , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) few     4-6) avg     7-9) heavy   A-Z) SCARY   #) JESUS"                   },
-   { 'Ï' , "AVARS"    , '·' , '1' , "avars"    , "number·of·accessor·vars·used"     , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) few     4-6) avg     7-9) heavy   A-Z) SCARY   #) JESUS"                   },
+   { 'Ï' , "LOCALS"   , '·' , '4' , "locals"   , "number²of²local²vars²defined"     , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) few     4-6) avg     7-9) heavy   A-Z) SCARY   #) JESUS"                   },
+   { 'Ï' , "LSTAT"    , '·' , 'y' , "lstat"    , "use²of²static²locals"             , '>' , ' ' , "²y"              , "²) none      y) yes"                                                                         },
+   { 'Ï' , "LSTRUC"   , '·' , 'y' , "lstruc"   , "use²of²structure²locals"          , '>' , ' ' , "²y"              , "²) none      y) yes"                                                                         },
+   { 'Ï' , "LODD"     , '·' , '°' , "lodd"     , "non-standard²local²names"         , '>' , ' ' , "²°"              , "²) none      °) any"                                                                         },
+   { 'Ï' , "LSTD"     , '·' , '2' , "lstd"     , "number²of²standards²defined"      , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) few     4-6) avg     7-9) heavy   A-Z) SCARY   #) JESUS"                   },
    { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
    /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
-   { 'Ï' , "INDENT"   , '·' , '2' , "indent"   , "depth²of²indentation"             , ' ' , ' ' , "0-9#"            , "0) none      1-3) avg     4-6) lots    7+) SCARY"                                            },
-   { 'Ï' , "LOOP"     , '·' , '1' , "loop"     , "number·of·looping·statements"     , ' ' , ' ' , "0-9#"            , "0) none      1-2) avg     3-4) lots    5+) SCARY"                                            },
-   { 'Ï' , "CHOICE"   , '·' , '3' , "choice"   , "number·of·choices/decisions"      , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) avg     4-9) lots    A+) SCARY"                                            },
-   { 'Ï' , "RETURN"   , '·' , '1' , "return"   , "number·of·normal·returns"         , ' ' , ' ' , "0-9A-Z#"         , "0) WTF       1) perfect   2-5) avg     A-Z) SCARY"                                           },
-   { 'Ï' , "RCE"      , '·' , '5' , "rce"      , "number·of·error·returns"          , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) avg     4-6) lots    9+) major"                                            },
+   { 'Ï' , "SVARS"    , '·' , '4' , "svars"    , "number²of²standard²var²uses"      , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) few     4-6) avg     7-9) heavy   A-Z) SCARY   #) JESUS"                   },
+   { 'Ï' , "PVARS"    , '·' , '2' , "pvars"    , "number²of²parameter²uses"         , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) few     4-6) avg     7-9) heavy   A-Z) SCARY   #) JESUS"                   },
+   { 'Ï' , "LVARS"    , '·' , '4' , "lvars"    , "number²of²local²vars²uses"        , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) few     4-6) avg     7-9) heavy   A-Z) SCARY   #) JESUS"                   },
+   { 'Ï' , "MVARS"    , '·' , '1' , "avars"    , "number·of·struc²member·uses"      , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) few     4-6) avg     7-9) heavy   A-Z) SCARY   #) JESUS"                   },
+   { 'Ï' , "DVARS"    , '·' , '1' , "dvars"    , "number·of·defines²as²member²uses" , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) few     4-6) avg     7-9) heavy   A-Z) SCARY   #) JESUS"                   },
    { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
    /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
-   { 'Ï' , "MEMORY"   , '·' , '-' , "memory"   , "memory·management·(malloc/free)"  , ' ' , ' ' , "-y"              , "y) in-use    -) none"                                                                        },
+   { 'Ï' , "FVARS"    , '·' , '2' , "fvars"    , "number·of·file/static·var²uses"   , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) few     4-6) avg     7-9) heavy   A-Z) SCARY   #) JESUS"                   },
+   { 'Ï' , "GVARS"    , '·' , '3' , "gvars"    , "number·of·global·var·uses"        , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) few     4-6) avg     7-9) heavy   A-Z) SCARY   #) JESUS"                   },
+   { 'Ï' , "AVARS"    , '·' , '1' , "avars"    , "number·of·my²accessor·uses"       , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) few     4-6) avg     7-9) heavy   A-Z) SCARY   #) JESUS"                   },
+   { 'Ï' , "XVARS"    , '·' , '2' , "xvars"    , "number·of·external·var·uses"      , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) few     4-6) avg     7-9) heavy   A-Z) SCARY   #) JESUS"                   },
+   { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
+   /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
+   { 'Ï' , "INDENT"   , '·' , '2' , "indent"   , "depth²of²indentation"             , ' ' , ' ' , "²!0-9A-Z#"       , "#) none      1-3) avg     4-6) lots    7+) SCARY"                                            },
+   { 'Ï' , "LOOP"     , '·' , '1' , "loop"     , "number·of·looping·statements"     , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-2) avg     3-4) lots    5+) SCARY"                                            },
+   { 'Ï' , "CHOICE"   , '·' , '3' , "choice"   , "number·of·choices/decisions"      , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) avg     4-9) lots    A+) SCARY"                                            },
+   { 'Ï' , "RETURN"   , '·' , '1' , "return"   , "number·of·normal·returns"         , '+' , ' ' , "²!0-9A-Z#"       , "#) WTF       1) perfect   2-5) avg     A-Z) SCARY"                                           },
+   { 'Ï' , "RCE"      , '·' , '5' , "rce"      , "number·of·error·returns"          , '+' , ' ' , "²0-9A-Z#"        , "0) none      1-3) avg     4-6) lots    9+) major"                                            },
+   { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
+   /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
+   { 'Ï' , "MEMORY"   , '·' , '-' , "memory"   , "memory·management·(malloc/free)"  , '>' , ' ' , "²y"              , "²) none      y) in-use"                                                                      },
    { 'Ï' , "   "      , ' ' ,  3  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
 
    /*===[[ INTEGRATION ]========== print======= description========================= style check valid============== ==legend====== ============ ============ ============ ============ ============ ============ ==*/
    { 'Ï' , "INá "     , '>' ,  0  , "INTEGRATION"                , ""               , ' ' , ' ' , ""                , ""                                                                                            },
    /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
-   { 'Ï' , "CALLBY"   , '·' , '9' , "callby"   , "called²by²anything²else"          , ' ' , ' ' , "-y"              , "y) yes       -) no"                                                                          },
-   { 'Ï' , "FCALL"    , '·' , '1' , "fcall"    , "called²by²local²functions"        , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "GCALL"    , '·' , '2' , "gcall"    , "called²by²global²functions"       , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "XCALL"    , '·' , '6' , "xcall"    , "called²by²external²functions"     , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "RECURS"   , '·' , '-' , "recurs"   , "called²recursively"               , ' ' , ' ' , "-y"              , "y) yes       -) no"                                                                          },
+   { 'Ï' , "CALLBY"   , '·' , '9' , "callby"   , "called²by²anything²else"          , '+' , ' ' , "²0-9A-Z#"        , "y) yes       ²) no"                                                                          },
    { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
    /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
-   { 'Ï' , "CALLTO"   , '·' , 'C' , "callto"   , "call²to²anything²else"            , ' ' , ' ' , "-y"              , "y) yes       -) no"                                                                          },
-   { 'Ï' , "DFUNC"    , '·' , '2' , "dfunc"    , "call²to²debugging²functions"      , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "RFUNC"    , '·' , 'A' , "rfunc"    , "call²to²real²functions"           , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "LCALL"    , '·' , '1' , "lcall"    , "called²by²local²functions"        , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "GCALL"    , '·' , '2' , "gcall"    , "called²by²global²functions"       , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "XCALL"    , '·' , '6' , "xcall"    , "called²by²external²functions"     , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "RECURS"   , '·' , 'y' , "recurs"   , "called²recursively"               , '>' , ' ' , "²y"              , "y) yes       ²) no"                                                                          },
    { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
    /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
-   { 'Ï' , "FFUNC"    , '·' , '2' , "ffunc"    , "call²to²local²functions"          , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "GFUNC"    , '·' , '1' , "gfunc"    , "call²to²global²functions"         , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "CSTD"     , '·' , '5' , "cstd"     , "call²to²c-std²functions"          , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "YLIB"     , '·' , '2' , "ylib"     , "call²to²ylib²functions"           , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "VIKEYS"   , '·' , '-' , "vikeys"   , "call²to²vi-keys²functions"        , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "OFUNC"    , '·' , '-' , "ofunc"    , "call²to²other²functions"          , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "MYSTRY"   , '·' , '-' , "mystry"   , "call²to²mystery²functions"        , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "CALLTO"   , '·' , 'C' , "callto"   , "call²to²anything²else"            , '+' , ' ' , "²0-9A-Z#"        , "y) yes       ²) no"                                                                          },
    { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
    /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
-   { 'Ï' , "INPUT"    , '·' , '4' , "input"    , "use²stdin²and²file²input"         , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "INTXT"    , '·' , '3' , "intxt"    , "use²text²input"                   , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "INBIN"    , '·' , '1' , "inbin"    , "use²binary²input"                 , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "IPARSE"   , '·' , '-' , "iparse"   , "use²yparse²library²input"         , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "LFUNC"    , '·' , '2' , "lfunc"    , "call²to²local²functions"          , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "GFUNC"    , '·' , '1' , "gfunc"    , "call²to²global²functions"         , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "XFUNC"    , '·' , '2' , "xfunc"    , "call²to²external²functions"       , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
    { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
    /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
-   { 'Ï' , "OUTPUT"   , '·' , '5' , "output"   , "use²stdout²and²file²output"       , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "OUTTXT"   , '·' , '2' , "outtxt"   , "use²text²output"                  , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "OUTBIN"   , '·' , '3' , "outbin"   , "use²binary²output"                , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "OPARSE"   , '·' , '-' , "oparse"   , "use²yparse²library²output"        , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "DFUNC"    , '·' , '3' , "dfunc"    , "call²to²debugging²functions"      , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "ALIEN"    , '·' , '0' , "alien"    , "third-party²library²calls"        , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "MYSTRY"   , '·' , '1' , "mystry"   , "call²to²mystery²functions"        , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-Z) trouble"                                                                     },
    { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
    /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
-   { 'Ï' , "SYSTEM"   , '·' , '4' , "system"   , "unix²process²and²system²calls"    , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "PROCS"    , '·' , '1' , "procs"    , "process²control²calls"            , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "OPSYS"    , '·' , '2' , "opsys"    , "operating²system²calls"           , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "FILSYS"   , '·' , '1' , "filsys"   , "file²system²control²calls"        , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "YENV"     , '·' , '-' , "yenv"     , "yenv²library²calls"               , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "CSTD"     , '·' , '5' , "cstd"     , "ansi-c²library²calls"             , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "POSIX"    , '·' , '3' , "posix"    , "posix-c²library²calls"            , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "EXTEND"   , '·' , '1' , "extend"   , "common extended-c²library²calls"  , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "SECURE"   , '·' , '2' , "secure"   , "linux/unix²security²calls"        , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
    { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
    /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
-   { 'Ï' , "NCURSE"   , '·' , '-' , "ncurse"   , "ncurses²library²calls"            , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "WINDOW"   , '·' , '-' , "window"   , "x11²and²window²library²calls"     , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "OPENGL"   , '·' , '-' , "opengl"   , "opengl²library²calls"             , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
-   { 'Ï' , "YGRAPH"   , '·' , '-' , "ygraph"   , "my²x11²and²opengl²library²calls"  , ' ' , ' ' , "0-9A-Z#"         , "0) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "CORE"     , '·' , '1' , "core"     , "heatherly²core²library²calls"     , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "VIKEYS"   , '·' , '3' , "vikeys"   , "heatherly²vi-keys²library²calls"  , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "GRAPH"    , '·' , '6' , "graph"    , "heatherly²visual²library²calls"   , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "YLIB"     , '·' , '5' , "ylib"     , "heatherly²extended²library calls" , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "SOLO"     , '·' , '1' , "solo"     , "heatherly²simplified²lib²calls"   , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
+   /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
+   { 'Ï' , "INPUT"    , '·' , '4' , "input"    , "use²stdin²and²file²input"         , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "INTXT"    , '·' , '3' , "intxt"    , "use²text²input"                   , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "INBIN"    , '·' , '1' , "inbin"    , "use²binary²input"                 , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "IPARSE"   , '·' , '2' , "iparse"   , "use²yparse²library²input"         , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
+   /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
+   { 'Ï' , "OUTPUT"   , '·' , '5' , "output"   , "use²stdout²and²file²output"       , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "OUTTXT"   , '·' , '2' , "outtxt"   , "use²text²output"                  , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "OUTBIN"   , '·' , '3' , "outbin"   , "use²binary²output"                , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "OPARSE"   , '·' , '2' , "oparse"   , "use²yparse²library²output"        , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
+   /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
+   { 'Ï' , "PROCS"    , '·' , '1' , "procs"    , "process²control²calls"            , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "OPSYS"    , '·' , '2' , "opsys"    , "operating²system²calls"           , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "FILSYS"   , '·' , '1' , "filsys"   , "file²system²control²calls"        , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "THREAD"   , '·' , '4' , "thread"   , "parallel execution"               , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
+   /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
+   { 'Ï' , "NCURSE"   , '·' , '1' , "ncurse"   , "ncurses²library²calls"            , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "WINDOW"   , '·' , '2' , "window"   , "x11²and²window²library²calls"     , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "OPENGL"   , '·' , '1' , "opengl"   , "opengl²library²calls"             , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
+   { 'Ï' , "YGRAPH"   , '·' , '2' , "ygraph"   , "my²x11²and²opengl²library²calls"  , '+' , ' ' , "²0-9A-Z#"        , "²) none      1-3) low     4-6) mid     7-9) high    A-Z) tons    #) JESUS"                   },
    { 'Ï' , "   "      , ' ' ,  3  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
 
    /*===[[ WATCH-POINTS ========== print======= description========================= style check valid============== ==legend====== ============ ============ ============ ============ ============ ============ ==*/
    { 'Ï' , "WPá "     , '>' ,  0  , "WATCH-POINTS"               , ""               , ' ' , ' ' , ""                , ""                                                                                            },
    /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
-   { 'Ï' , "DACTIV"   , '·' , 'y' , "dactiv"   , "debugging²in·use"                 , ' ' , ' ' , "·y-"             , "y) yes       -) no"                                                                          },
-   { '>' , "DCOUNT"   ,  0  , '·' , "dcount"   , "debugging total lines"            , '·' , '·' , ""                , ""                                                                                            },
-   { 'Ï' , "DSTYLE"   , '·' , 'l' , "dstyle"   , "debugging²style²(long/short)"     , ' ' , ' ' , "·-ls°"           , "-) none      l) long      s) short    °) mixed"                                              },
-   { 'Ï' , "DLONG"    , '·' , '5' , "dlong"    , "count²of²debugging²long²calls"    , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
-   { 'Ï' , "DSHORT"   , '·' , '-' , "dshort"   , "count²of²debugging²short²calls"   , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
-   { 'Ï' , "DMACRO"   , '·' , 'a' , "dmacro"   , "specific²debugging²macro²used"    , ' ' , 'X' , ""                , "identifier assigned by yURG"                                                                 },
+   { 'Ï' , "DCOUNT"   , '·' , 'B' , "dcount"   , "calls²to²debugging²functions"     , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , "DMACRO"   , '·' , 'a' , "dmacro"   , "specific²debugging²macro²used"    , '>' , 'X' , ""                , "identifier assigned by yURG"                                                                 },
    { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
    /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
-   { 'Ï' , "DMATCH"   , '·' , 'm' , "dmatch"   , "debugging²enter/exits²match"      , ' ' , ' ' , "y°"              , "m) matched   °) unmatched"                                                                   },
-   { 'Ï' , "DENTER"   , '·' , '1' , "denter"   , "count²of²debugging²enter²calls"   , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
-   { 'Ï' , "DEXIT"    , '·' , '2' , "dexit"    , "count²of²debugging²exit²calls"    , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
-   { 'Ï' , "DEXITR"   , '·' , '5' , "dexitr"   , "count²of²debugging²exitr²calls"   , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
+   { 'Ï' , "DSTYLE"   , '·' , 'l' , "dstyle"   , "debugging²style²(long/short)"     , '>' , ' ' , "²ls°"            , "²) none      l) long      s) short    °) mixed"                                              },
+   { 'Ï' , "DLONG"    , '·' , '5' , "dlong"    , "count²of²debugging²long²calls"    , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , "DSHORT"   , '·' , '-' , "dshort"   , "count²of²debugging²short²calls"   , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , "DCONF"    , '·' , '1' , "dconf"    , "count²of²debugging²config²calls"  , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
    { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
    /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
-   { 'Ï' , "DFREE"    , '·' , '-' , "dfree"    , "debugging·unguarded by²macro"     , ' ' , ' ' , "²°"              , "²) good      °) warning"                                                                     },
-   { 'Ï' , "DPREFX"   , '·' , '-' , "dprefx"   , "debugging·with·unknown·prefix"    , ' ' , ' ' , "²°"              , "²) good      °) warning"                                                                     },
-   { 'Ï' , "DBLOCK"   , '·' , '-' , "dblock"   , "debugging·openning·code·block"    , ' ' , ' ' , "²°"              , "²) good      °) warning"                                                                     },
-   { 'Ï' , "DCOMM"    , '·' , '-' , "dcomm"    , "debugging·broken·by·comment"      , ' ' , ' ' , "²°"              , "²) good      °) warning"                                                                     },
+   { 'Ï' , "DMATCH"   , '·' , 'm' , "dmatch"   , "single²enter,²multiple²exits"     , '>' , ' ' , "²y°"             , "²) none      y) matched   °) warning"                                                        },
+   { 'Ï' , "DENTER"   , '·' , '1' , "denter"   , "count²of²debugging²enter²calls"   , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , "DEXIT"    , '·' , '2' , "dexit"    , "count²of²debugging²exit²calls"    , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , "DEXITR"   , '·' , '5' , "dexitr"   , "count²of²debugging²exitr²calls"   , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , "DEXVSR"   , '·' , '5' , "dexvsr"   , "match²exits²to²return points"     , '+' , ' ' , "²y°"             , "²) none      y) matched   °) warning"                                                        },
    { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
    /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
-   { 'Ï' , "MACROS"   , '·' , 'y' , "macros"   , "total·potential²#define²uses"     , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
-   { 'Ï' , "MFILE"    , '·' , '1' , "mfile"    , "count·of·local/file²macros²used"  , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
-   { 'Ï' , "MGLOBL"   , '·' , '3' , "mglobl"   , "count·of·global²macros²used"      , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
-   { 'Ï' , "MCSTD"    , '·' , '1' , "mcstd"    , "count·of·c-standard²macros²used"  , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
-   { 'Ï' , "MYLIB"    , '·' , '2' , "mylib"    , "count·of·ylib²macros²used"        , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
-   { 'Ï' , "MVIKEY"   , '·' , '-' , "mvikey"   , "count·of·vi-keys²macros²used"     , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
-   { 'Ï' , "MOTHER"   , '·' , '-' , "mother"   , "count·of·other²macros²used"       , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
-   { 'Ï' , "MMYST"    , '·' , '-' , "mmyst"    , "count·of·mystery²macros²used"     , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
+   { 'Ï' , "DFREE"    , '·' , '-' , "dfree"    , "debugging·unguarded by²macro"     , '>' , ' ' , "²°"              , "²) good      °) warning"                                                                     },
+   { 'Ï' , "DPREFX"   , '·' , '-' , "dprefx"   , "debugging·with·unknown·prefix"    , '>' , ' ' , "²°"              , "²) good      °) warning"                                                                     },
+   { 'Ï' , "DSUFFX"   , '·' , '-' , "dsuffx"   , "debugging·with·unknown·suffix"    , '>' , ' ' , "²°"              , "²) good      °) warning"                                                                     },
+   { 'Ï' , "DBLOCK"   , '·' , '-' , "dblock"   , "debugging·openning·code·block"    , '>' , ' ' , "²°"              , "²) good      °) warning"                                                                     },
+   { 'Ï' , "DCOMM"    , '·' , '-' , "dcomm"    , "debugging·broken·by·comment"      , '>' , ' ' , "²°"              , "²) good      °) warning"                                                                     },
    { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
    /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
-   { 'Ï' , "VMASK"    , '·' , '-' , "vmask"    , "variables²masking²higher²ones"    , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
-   { 'Ï' , "MMASK"    , '·' , '-' , "mmask"    , "macros²masking²earlier²ones"      , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
-   { 'Ï' , "FMASK"    , '·' , '-' , "fmask"    , "functions²masking²other²ones"     , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
+   { 'Ï' , "UCONF"    , '·' , 'y' , "uconf"    , "run-time message config"          , '>' , ' ' , "²y"              , "²) none      y yes"                                                                          },
+   { 'Ï' , "UMSG"     , '·' , '2' , "umsg"     , "run-time messages"                , '+' , ' ' , "²0-9A-Z#"        , "²) none      0-Z) used"                                                                      },
+   { 'Ï' , "UERR"     , '·' , '1' , "uerr"     , "run-time error reporting"         , '+' , ' ' , "²0-9A-Z#"        , "²) none      0-Z) used"                                                                      },
    { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
    /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
-   { 'Ï' , "UNITS"    , '·' , '1' , "units"    , "count²of²unit²tests²calling"      , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
-   { 'Ï' , "SCRPS"    , '·' , '3' , "scrps"    , "count²of²test²scripts²calling"    , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
-   { 'Ï' , "STEPS"    , '·' , 'B' , "steps"    , "count²of²calls·in·unit·tests"     , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
-   { 'Ï' , "STRING"   , '·' , '-' , "string"   , "count²of²calls·in·string·tests"   , ' ' , ' ' , "0-9A-Z#"         , ""                                                                                            },
+   { 'Ï' , "MACROS"   , '·' , 'y' , "macros"   , "total·potential²#define²uses"     , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , "MFILE"    , '·' , '1' , "mfile"    , "count·of·local/file²macros²used"  , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , "MGLOBL"   , '·' , '3' , "mglobl"   , "count·of·global²macros²used"      , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , "MCSTD"    , '·' , '1' , "mcstd"    , "count·of·c-standard²macros²used"  , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , "MYLIB"    , '·' , '2' , "mylib"    , "count·of·ylib²macros²used"        , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , "MVIKEY"   , '·' , '-' , "mvikey"   , "count·of·vi-keys²macros²used"     , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , "MOTHER"   , '·' , '-' , "mother"   , "count·of·other²macros²used"       , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , "MMYST"    , '·' , '-' , "mmyst"    , "count·of·mystery²macros²used"     , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
+   /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
+   { 'Ï' , "VMASK"    , '·' , '-' , "vmask"    , "variables²masking²higher²ones"    , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , "MMASK"    , '·' , '-' , "mmask"    , "macros²masking²earlier²ones"      , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , "FMASK"    , '·' , '-' , "fmask"    , "functions²masking²other²ones"     , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , " "        , '´' ,  1  , ""         , ""                                 , ' ' , ' ' , ""                , ""                                                                                            },
+   /*-vis---label----- def-- samp- print------- description------------------------- style check valid-------------- --legend------ ------------ ------------ ------------ ------------ ------------ ------------ --*/
+   { 'Ï' , "UNITS"    , '·' , '1' , "units"    , "count²of²unit²tests²calling"      , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , "SCRPS"    , '·' , '3' , "scrps"    , "count²of²test²scripts²calling"    , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , "STEPS"    , '·' , 'B' , "steps"    , "count²of²calls·in·unit·tests"     , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
+   { 'Ï' , "STRING"   , '·' , '-' , "string"   , "count²of²calls·in·string·tests"   , '+' , ' ' , "²0-9A-Z#"        , ""                                                                                            },
 
    /*===[[ END-OF-LIST ]========== print======= description========================= style check valid============== ==legend====== ============ ============ ============ ============ ============ ============ ==*/
    { 'Ï' , "end-list" , '·' , '·' , ""         , "end-of-entries"                   , ' ' , ' ' , ""                , ""                                                                                            },
@@ -334,9 +374,107 @@ char poly_yscore_wrap       (void) { return ySCORE_wrap  (&(my.s_yscore)); }
 char*
 YSCORE_poly                 (tFUNC *a_func)
 {
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   float       x_total     =    0;
+   float       x_value     =    0;
+   char        x_result    =  '-';
+   char       *x_fives     = "²123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+   char        x_top       =    0;
+   char        x_check     =    0;
+   uchar       x_single    =  '-';
+   char        x_major     =  '-';
+   /*---(header)-------------------------*/
+   DEBUG_FILE   yLOG_enter   (__FUNCTION__);
+   /*---(defense)------------------------*/
+   DEBUG_FILE   yLOG_point   ("a_func"    , a_func);
+   --rce;  if (a_func == NULL) {
+      DEBUG_FILE   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   DEBUG_FILE   yLOG_info    ("->c_name"  , a_func->c_name);
    /*---(automatic)----------------------*/
    ySCORE_stats_to_table (my.s_yscore, a_func->c_stats);
+   /*> printf ("\nname    -> %s\n", a_func->c_name);                                  <*/
    /*---(prototype)----------------------*/
+   /*---(code lines)---------------------*/
+   x_total = ySCORE_stats_value (my.s_yscore, a_func->c_stats, "TOTAL"   );
+   DEBUG_ARGS  yLOG_value   ("x_total"   , x_total);
+   if      (x_total == 0)              x_result = '²';
+   else if (x_total >= 255)            x_result = '#';
+   else if (x_total <  5)              x_result = '~';
+   else                                x_result = x_fives [(int) (x_total / 5.0)];
+   DEBUG_ARGS  yLOG_char    ("total"     , x_result);
+   rc = ySCORE_mark   (my.s_yscore, "TOTAL"   , x_result);
+   x_major = x_result;
+   DEBUG_ARGS  yLOG_char    ("x_major"   , x_major);
+   /*> printf ("\ntotal    : %4drc   %3.0f   %c\n", rc, x_total, x_result);           <*/
+
+   x_value = ySCORE_stats_value (my.s_yscore, a_func->c_stats, "DOCS"    );
+   DEBUG_ARGS  yLOG_value   ("DOCS"      , x_value);
+   if (x_total == 0 || x_value == 0)   x_result = '²';
+   else if (x_total >= 255)            x_result = '#';
+   else                                x_result = round ((x_value / x_total) * 10) + '0';
+   if (x_result == ':')  x_result = '*';
+   DEBUG_ARGS  yLOG_char    ("docs (bef)", x_result);
+   if (x_major == '~' && x_result != '²')  x_result = '~';
+   DEBUG_ARGS  yLOG_char    ("docs"      , x_result);
+   rc = ySCORE_mark   (my.s_yscore, "DOCS"    , x_result);
+   if (strchr ("²*", x_result) == NULL)  x_top  = x_result - '0';
+   /*> printf ("\ndocs     : %4drc   %3.0f   %c   %d\n", rc, x_value, x_result, x_top);   <*/
+
+   x_value = ySCORE_stats_value (my.s_yscore, a_func->c_stats, "DEBUG"   );
+   DEBUG_ARGS  yLOG_value   ("DEBUG"     , x_value);
+   if (x_total == 0 || x_value == 0)   x_result = '²';
+   else if (x_total >= 255)            x_result = '#';
+   else                                x_result = round ((x_value / x_total) * 10) + '0';
+   if (x_result == ':')  x_result = '*';
+   DEBUG_ARGS  yLOG_char    ("debg (bef)", x_result);
+   if (x_major == '~' && x_result != '²')  x_result = '~';
+   DEBUG_ARGS  yLOG_char    ("debug"     , x_result);
+   rc = ySCORE_mark   (my.s_yscore, "DEBUG"   , x_result);
+   /*> printf ("\ndebug    : %4drc   %3.0f   %c   %d\n", rc, x_value, x_result, x_top);   <*/
+   if (strchr ("²*", x_result) == NULL)  x_top += x_result - '0';
+
+   x_value = ySCORE_stats_value (my.s_yscore, a_func->c_stats, "CODE"    );
+   DEBUG_ARGS  yLOG_value   ("CODE"      , x_value);
+   if (x_total == 0 || x_value == 0)   x_result = '²';
+   else if (x_total >= 255)            x_result = '#';
+   else                                x_result = round ((x_value / x_total) * 10) + '0';
+   if (x_value == x_total) {
+      if (x_value == 1)  x_result = '~';
+      else               x_result = '*';
+   } else if (x_result != '#') {
+      if (x_result == ':')  x_result = '*';
+      if (strchr ("²*", x_result) == NULL)  x_check = x_top + (x_result - '0');
+      if (x_check >  9)  x_result = ':' - x_top;
+      if (x_result != '*' && x_check < 10)  x_result = ':' - x_top;
+   }
+   DEBUG_ARGS  yLOG_char    ("code (bef)", x_result);
+   if (x_major == '~' && x_result != '²')  x_result = '~';
+   DEBUG_ARGS  yLOG_char    ("code"      , x_result);
+   rc = ySCORE_mark   (my.s_yscore, "CODE"    , x_result);
+   /*> printf ("\ncode     : %4drc   %3.0f   %c   %d   %d\n", rc, x_value, x_result, x_top, x_check);   <*/
+   /*---(indent)-------------------------*/
+   x_value  = ySCORE_stats_value (my.s_yscore, a_func->c_stats, "INDENT"  );
+   x_single = ySCORE_stats_value (my.s_yscore, a_func->c_stats, "SINGLE"  );
+   DEBUG_ARGS  yLOG_value   ("x_value"   , x_value);
+   if      (x_value == 0) {
+      if (x_single != 'y')  x_result = '!';
+      else                  x_result = '²';
+   }
+   else                     x_result = x_fives [(int) (x_value / 3.0)];
+   DEBUG_ARGS  yLOG_char    ("result"    , x_result);
+   rc = ySCORE_mark   (my.s_yscore, "INDENT"  , x_result);
+   /*> printf ("\ncode     : %4drc   %3.0f   %c   %d   %d\n", rc, x_value, x_result, x_top, x_check);   <*/
+   /*---(return)-------------------------*/
+   x_value  = ySCORE_stats_value (my.s_yscore, a_func->c_stats, "RETURN"  );
+   if      (x_value == 0) {
+      x_result = '#';
+      rc = ySCORE_mark   (my.s_yscore, "RETURN"  , x_result);
+   }
    /*---(complete)-----------------------*/
+   DEBUG_FILE   yLOG_exit    (__FUNCTION__);
    return ySCORE_poly (my.s_yscore);
 }

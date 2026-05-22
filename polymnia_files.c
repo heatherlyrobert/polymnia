@@ -80,10 +80,9 @@ FILES__wipe        (tFILE *a_dst)
    a_dst->i_complexity  [0] = '\0';
    a_dst->i_grade       [0] = '\0';
    /*---(stats)-------------*/
-   poly_cats_counts_clear (a_dst->counts);
+   /*> poly_cats_counts_clear (a_dst->counts);                                        <*/
    /*---(counts)------------*/
    a_dst->i_nfunc         =    0;
-   a_dst->i_nylib         =    0;
    /*---(lines)-------------*/
    a_dst->i_nlines        =    0;
    a_dst->i_nempty        =    0;
@@ -91,6 +90,17 @@ FILES__wipe        (tFILE *a_dst)
    a_dst->i_ndebug        =    0;
    a_dst->i_ncode         =    0;
    a_dst->i_nslocl        =    0;
+   a_dst->i_ndata         =    0;
+   /*---(debugging)---------*/
+   a_dst->i_ndocs_multi   =    0;
+   a_dst->i_ndocs_single  =    0;
+   a_dst->i_ndocs_temp    =    0;
+   a_dst->i_ndocs_stemp   =    0;
+   /*---(debugging)---------*/
+   a_dst->i_ndocs_partial =    0;
+   a_dst->i_ndocs_depr    =    0;
+   a_dst->i_ndocs_testing =    0;
+   a_dst->i_ndocs_metis   =    0;
    /*---(size)--------------*/
    a_dst->i_text          =    0;
    a_dst->i_data          =    0;
@@ -138,7 +148,6 @@ FILES__memory           (tFILE *a_file)
    yENV_check_spacer ();
    /*---(counts)-------------------------*/
    yENV_check_num    (a_file->i_nfunc);
-   yENV_check_num    (a_file->i_nylib);
    yENV_check_spacer ();
    /*---(lines)--------------------------*/
    yENV_check_num    (a_file->i_nlines);
@@ -147,6 +156,7 @@ FILES__memory           (tFILE *a_file)
    yENV_check_num    (a_file->i_ndebug);
    yENV_check_num    (a_file->i_ncode);
    yENV_check_num    (a_file->i_nslocl);
+   yENV_check_num    (a_file->i_ndata);
    yENV_check_spacer ();
    /*---(size)---------------------------*/
    yENV_check_num    (a_file->i_text);
@@ -197,7 +207,6 @@ FILES_rando             (tFILE *a_dst)
    strcpy (a_dst->i_grade      , "grade");
    /*---(counts)-------------------------*/
    a_dst->i_nfunc         =    4;
-   a_dst->i_nylib         =    5;
    /*---(lines)--------------------------*/
    a_dst->i_nlines        =    6;
    a_dst->i_nempty        =    7;
@@ -205,6 +214,7 @@ FILES_rando             (tFILE *a_dst)
    a_dst->i_ndebug        =    9;
    a_dst->i_ncode         =   10;
    a_dst->i_nslocl        =   11;
+   a_dst->i_ndata         =   20;
    /*---(size)---------------------------*/
    a_dst->i_text          =   12;
    a_dst->i_data          =   13;
@@ -283,8 +293,8 @@ FILES__hook             (tPROJ *a_proj, tFILE *a_file)
    a_file->i_proj  = a_proj;
    /*---(update count)-------------------*/
    ++a_proj->j_icount;
-   ++a_proj->COUNT_FILES;
-   ++my.COUNT_FILES;
+   ++a_proj->j_nfile;
+   ++my.g_nfile;
    DEBUG_DATA   yLOG_value   ("count"     , a_proj->j_icount);
    /*---(complete)------------------------------*/
    DEBUG_DATA   yLOG_exit    (__FUNCTION__);
@@ -319,8 +329,8 @@ FILES__unhook           (tFILE *a_file)
    else                       a_file->i_proj->j_ihead = a_file->i_next;
    /*---(update count)-------------------*/
    --(a_file->i_proj->j_icount);
-   --(a_file->i_proj->COUNT_FILES);
-   --(my.COUNT_FILES);
+   --(a_file->i_proj->j_nfile);
+   --(my.g_nfile);
    DEBUG_DATA   yLOG_sint    (a_file->i_proj->j_icount);
    /*---(ground pointers)----------------*/
    a_file->i_proj = NULL;
@@ -956,7 +966,8 @@ FILES__single_char      (char a_name [LEN_TITLE], char *r_type, char r_mans [LEN
          DEBUG_INPT   yLOG_exit    (__FUNCTION__);
          return 0;
       }
-      x_type = POLY_HEAD;
+      if (strstr (a_name, "_uver.h") != NULL)  x_type = POLY_UVER;
+      else                                     x_type = POLY_HEAD;
       break;
    case 'c' :
       DEBUG_INPT   yLOG_note    ("found a c-source file");
@@ -1165,263 +1176,6 @@ FILES__sorting          (tPROJ *a_proj)
    /*---(complete)------------------------------*/
    DEBUG_INPT   yLOG_exit    (__FUNCTION__);
    return 0;
-}
-
-/*
- *  f = function definitions
- *  l = local variables
- *  v = file/static variables
- *  x = extern variable definitions
- *  d = macro definitions
- *
- *  h = included header files
- *  s = structure names
- *  m = structure members
- *  t = typedefs
- *
- *
- */
-
-char
-FILES__ctags_generate   (char a_type, tFILE *a_file, char r_output [LEN_PATH])
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   int         rci         =    0;
-   char       *x_valid     = "fvlxdpsm";
-   char       *p           = NULL;
-   char        x_kind      [LEN_TERSE] = "";
-   char        x_ext       [LEN_TERSE][LEN_TERSE] = { "funcs", "vars", "locals", "externs", "macros", "protos", "structs", "typedefs" };
-   char        x_base      [LEN_HUND]  = "";
-   char        x_source    [LEN_PATH]  = "";
-   char        x_output    [LEN_PATH]  = "";
-   char        x_cmd       [LEN_FULL]  = "";
-   /*---(header)-------------------------*/
-   DEBUG_INPT   yLOG_enter   (__FUNCTION__);
-   /*---(default)------------------------*/
-   if (r_output != NULL)  strcpy (r_output, "");
-   /*---(defense)------------------------*/
-   DEBUG_INPT   yLOG_point   ("a_file"    , a_file);
-   --rce;  if (a_file == NULL) {
-      DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*> sprintf (x_source, "%s/%s", a_file->i_proj->j_dir, a_file->i_name);            <*/
-   sprintf (x_source, "%s", a_file->i_name);
-   DEBUG_INPT   yLOG_info    ("x_source"  , x_source);
-   /*---(pre-check)----------------------*/
-   rc = yENV_exists (x_source);
-   DEBUG_INPT   yLOG_char    ("exists"     , rc);
-   --rce;  if (rc != 'r') {
-      DEBUG_INPT   yLOG_exit    (__FUNCTION__);
-      return rce;
-   }
-   /*---(get file base name)-------------*/
-   rc = yENV_name_detail (x_source, NULL, NULL, NULL, NULL, x_base, NULL, NULL, NULL);
-   DEBUG_INPT   yLOG_value   ("ystrlcbase", rc);
-   --rce;  if (rc < 0) {
-      DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_INPT   yLOG_info    ("x_base"    , x_base);
-   /*---(handle kind)--------------------*/
-   DEBUG_INPT   yLOG_char    ("a_type"    , a_type);
-   --rce;  if (a_type == 0) {
-      DEBUG_INPT   yLOG_note    ("type null/zero");
-      DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_INPT   yLOG_info    ("x_valid"   , x_valid);
-   p = strchr (x_valid, a_type);
-   DEBUG_INPT   yLOG_point   ("p"         , p);
-   --rce;  if (p == NULL) {
-      DEBUG_INPT   yLOG_note    ("type not allowed");
-      DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   if (a_type != 'm')  sprintf (x_kind, "%c", a_type);
-   else                strcpy  (x_kind, "sm");
-   /*---(create output name)-------------*/
-   sprintf (x_output, "%s/%s.%s", a_file->i_proj->j_dir, x_base, x_ext [p - x_valid]);
-   DEBUG_INPT   yLOG_info    ("x_output"  , x_output);
-   /*---(handle)-------------------------*/
-   sprintf (x_cmd, "ctags  --language-force=c -x --sort=no --extras=+F --c-kinds=%s   %s > %s  2> /dev/null", x_kind, x_source, x_output);
-   DEBUG_INPT   yLOG_info    ("x_cmd"     , x_cmd);
-   rci = system (x_cmd);
-   DEBUG_INPT   yLOG_value   ("system"    , rci);
-   --rce;  if (rci < 0) {
-      DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-      return  rce;
-   }
-   /*---(save-back)----------------------*/
-   if (r_output != NULL)  ystrlcpy (r_output, x_output, LEN_PATH);
-   /*---(complete)-----------------------*/
-   DEBUG_INPT   yLOG_exit    (__FUNCTION__);
-   return 1;
-}
-
-char
-FILES__ctags_parse      (char a_recd [LEN_RECD], char r_name [LEN_TITLE], char r_type [LEN_TERSE], int *r_line, char r_file [LEN_TITLE])
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   char        x_recd      [LEN_RECD]  = "";
-   char        x_name      [LEN_TITLE] = "";
-   char        x_type      [LEN_TERSE] = "";
-   int         x_line      =    0;
-   char        x_file      [LEN_TITLE] = "";
-   char       *p           = NULL;
-   char       *q           =  " ";
-   char       *s           = NULL;
-   /*---(header)-------------------------*/
-   DEBUG_INPT   yLOG_enter   (__FUNCTION__);
-   /*---(default)------------------------*/
-   if (r_name != NULL)  ystrlcpy (r_name, "", LEN_TITLE);
-   if (r_type != NULL)  ystrlcpy (r_type, "", LEN_TERSE);
-   if (r_line != NULL)  *r_line = -1;
-   if (r_file != NULL)  ystrlcpy (r_file, "", LEN_TITLE);
-   /*---(defense)------------------------*/
-   DEBUG_INPT   yLOG_point   ("a_recd"    , a_recd);
-   --rce;  if (a_recd == NULL) {
-      DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(prepare)---------------------*/
-   ystrlcpy (x_recd, a_recd, LEN_RECD);
-   /*---(get function)-------------------*/
-   p = strtok_r (x_recd, q, &s);
-   DEBUG_INPT   yLOG_point   ("p (name)"  , p);
-   --rce;  if (p == NULL) {
-      DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   ystrlcpy (x_name, p, LEN_TITLE);
-   DEBUG_INPT   yLOG_info    ("x_name"    , x_name);
-   /*---(get type)-----------------------*/
-   p = strtok_r (NULL  , q, &s);
-   DEBUG_INPT   yLOG_point   ("p (type)"  , p);
-   --rce;  if (p == NULL) {
-      DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   ystrlcpy (x_type, p, LEN_TERSE);
-   DEBUG_INPT   yLOG_info    ("x_type"    , x_type);
-   /*---(line)---------------------------*/
-   p = strtok_r (NULL  , q, &s);
-   DEBUG_INPT   yLOG_point   ("p (line)"  , p);
-   --rce;  if (p == NULL) {
-      DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   x_line = atoi (p);
-   DEBUG_INPT   yLOG_value   ("x_line"    , x_line);
-   --rce;  if (x_line <= 0) {
-      DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(get file)-----------------------*/
-   p = strtok_r (NULL  , q, &s);
-   DEBUG_INPT   yLOG_point   ("p (file)"  , p);
-   --rce;  if (p == NULL) {
-      DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   yENV_name_split (p, NULL, NULL, x_file);
-   DEBUG_INPT   yLOG_info    ("x_file"    , x_file);
-   /*---(save-back)----------------------*/
-   if (r_name != NULL)  ystrlcpy (r_name, x_name, LEN_TITLE);
-   if (r_type != NULL)  ystrlcpy (r_type, x_type, LEN_TERSE);
-   if (r_line != NULL)  *r_line = x_line;
-   if (r_file != NULL)  ystrlcpy (r_file, x_file, LEN_TITLE);
-   /*---(complete)-----------------------*/
-   DEBUG_INPT   yLOG_exit    (__FUNCTION__);
-   return 1;
-}
-
-char
-FILES_ctags             (tFILE *a_file, char a_type, void *f_handler ())
-{
-   /*---(locals)-----------+-----+-----+-*/
-   int         rc          =    0;
-   char        rce         =  -10;
-   char        x_output    [LEN_PATH]  = "";
-   FILE       *f           = NULL;
-   char        x_recd      [LEN_RECD]  = "";
-   int         x_read      =    0;
-   char        x_name      [LEN_TITLE] = "";
-   char        x_type      [LEN_TERSE] = "";
-   int         x_line      =    0;
-   char        x_fname     [LEN_TITLE] = "";
-   char      (*x_handler)   (tFILE *a_file, char a_name [LEN_TITLE], char a_type [LEN_TERSE], int a_line, char a_fname [LEN_TITLE]);
-   int         c           =    0;
-   /*---(header)-------------------------*/
-   DEBUG_INPT   yLOG_enter   (__FUNCTION__);
-   /*---(generate ctags)-----------------*/
-   rc = FILES__ctags_generate (a_type, a_file, x_output);
-   DEBUG_INPT   yLOG_value   ("ctags"      , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-      return  rce;
-   }
-   DEBUG_INPT   yLOG_info    ("x_output"   , x_output);
-   /*---(open ctags file)----------------*/
-   rc = yENV_open ("", x_output, 'r', &f);
-   DEBUG_INPT   yLOG_value   ("open"       , rc);
-   DEBUG_INPT   yLOG_point   ("f"          , f);
-   --rce;  if (rc < 0 || f == NULL) {
-      DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-      return  rce;
-   }
-   /*---(prepare)------------------------*/
-   x_handler = f_handler;
-   DEBUG_INPT   yLOG_point   ("x_handler"  , x_handler);
-   /*---(process file)-------------------*/
-   --rce;  while (1) {
-      /*---(read record)-----------------*/
-      rc = yENV_read (f, 'y', '-', &x_read, NULL, x_recd, NULL);
-      DEBUG_INPT   yLOG_value   ("read"       , rc);
-      if (rc < 0) {
-         rc = yENV_close (&f);
-         DEBUG_INPT   yLOG_value   ("close"      , rc);
-         DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-         return  rce;
-      }
-      if (rc == 0) {
-         DEBUG_INPT   yLOG_note    ("hit end-of-file");
-         break;
-      }
-      /*---(parse record)----------------*/
-      rc = FILES__ctags_parse (x_recd, x_name, x_type, &x_line, x_fname);
-      DEBUG_INPT   yLOG_value   ("parse"      , rc);
-      if (rc < 0) {
-         rc = yENV_close (&f);
-         DEBUG_INPT   yLOG_value   ("close"      , rc);
-         DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-         return  rce;
-      }
-      /*---(handle ctag)-----------------*/
-      if (x_handler != NULL) {
-         rc = x_handler (a_file, x_name, x_type, x_line, x_fname);
-         DEBUG_INPT   yLOG_value   ("handle"     , rc);
-         ++c;
-      } else {
-         DEBUG_INPT   yLOG_note    ("no handler assigned");
-      }
-      /*---(done)------------------------*/
-   }
-   /*---(close ctags file)---------------*/
-   rc = yENV_close (&f);
-   DEBUG_INPT   yLOG_value   ("close"      , rc);
-   DEBUG_INPT   yLOG_point   ("f"          , f);
-   --rce;  if (rc < 0 || f != NULL) {
-      DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-      return  rce;
-   }
-   /*---(complete)-----------------------*/
-   DEBUG_INPT   yLOG_exit    (__FUNCTION__);
-   return c;
 }
 
 char         /*--> make a list of input files --------------------------------*/
@@ -1656,14 +1410,14 @@ FILES_in_proj_by_cursor (tPROJ *a_proj, char a_dir, tFILE **r_file, char r_file_
 }
 
 char
-FILES_run_for_project   (tPROJ *a_proj, void *f_callback)
+FILES_run_for_project   (tPROJ *a_proj, void *f_callback, char c_conf)
 {
    /*---(locals)-----------+-----+-----+-*/
    int         rc          =    0;
    char        rce         =  -10;
    int         c           =    0;
    tFILE      *x_file      = NULL;
-   char      (*x_callback) (tPROJ *a_proj, tFILE *a_file, char a_ftype);
+   char      (*x_callback) (tPROJ *a_proj, tFILE *a_file, char a_ftype, char c_conf);
    /*---(header)-------------------------*/
    DEBUG_INPT   yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
@@ -1685,7 +1439,7 @@ FILES_run_for_project   (tPROJ *a_proj, void *f_callback)
    while (rc >= 0 && x_file != NULL) {
       /*---(handle)----------------------*/
       DEBUG_OUTP   yLOG_info    ("->name"    , x_file->i_name);
-      rc = x_callback (a_proj, x_file, x_file->i_type);
+      rc = x_callback (a_proj, x_file, x_file->i_type, c_conf);
       DEBUG_OUTP   yLOG_value   ("callback"  , rc);
       /*---(next)------------------------*/
       rc = FILES_in_proj_by_cursor (a_proj, '>', &x_file, NULL, NULL);
@@ -1762,7 +1516,7 @@ FILES_entry             (tFILE *a_file)
             /* master */  "(n/a)", '-', "´", "´",
             /* counts */  -1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
             /* files  */  0, 0, 0, "´", "´",
-            /* lines  */  -1, -1, -1, -1);
+            /* lines  */  -2, -2, -2, -2, -2);
       return unit_answer;
    }
    u = a_file;
@@ -1776,9 +1530,9 @@ FILES_entry             (tFILE *a_file)
    }
    DATA__unit_format (
          /* master */  u->i_proj->j_name, u->i_type, u->i_name, "´", 
-         /* counts */  -1, -1, u->COUNT_FUNCS, u->COUNT_YLIBS, u->COUNT_LINES, u->COUNT_EMPTY, u->COUNT_DOCS, u->COUNT_DEBUG, u->COUNT_CODE, u->COUNT_SLOCL,
+         /* counts */  -1, -1, u->i_nfunc, u->i_nlines, u->i_nempty, u->i_ndocs , u->i_ndebug, u->i_ncode , u->i_nslocl, u->i_ndata ,
          /* files  */  c, x_fore, x_back, s, r,
-         /* lines  */  -1, -1, -1, -1);
+         /* lines  */  -2, -2, -2, -2, -2);
    return unit_answer;
 }
 

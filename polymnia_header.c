@@ -1097,8 +1097,8 @@ HEADER_gather           (tPROJ *a_proj)
    /*---(locals)-----------+-----+-----+-*/
    int         rc          =    0;
    GPL_summarize (NULL, NULL, 'è');
-   rc = FILES_run_for_project (a_proj, HEADER__from_file);
-   rc = FILES_run_for_project (a_proj, GPL_summarize);
+   rc = FILES_run_for_project (a_proj, HEADER__from_file, '-');
+   rc = FILES_run_for_project (a_proj, GPL_summarize    , '-');
    if (rc > 0)  HEADER_grading (a_proj);
    return rc;
 }
@@ -1242,7 +1242,7 @@ HEADER_report           (tPROJ *a_proj)
    yURG_msg (' ', "##");
    yURG_msg (' ', x_sep);
    yURG_msg (' ', "##");
-   rc = FILES_run_for_project (a_proj, GPL_report);
+   rc = FILES_run_for_project (a_proj, GPL_report, '-');
    yURG_msg (' ', "##");
    yURG_msg (' ', "## end-of-report.  fatto, completare, finito, morto, sepolta, y la signora grassa sta cantando ;)");
    /*> yURG_msg (' ', "## end-of-report.  fatto (done), completare (complete), finito (finished), morto (dead), sepolta (burried), y la signora grassa sta cantando (and the fat lady has sung) ;)");   <*/

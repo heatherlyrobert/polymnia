@@ -491,138 +491,138 @@ poly_rptg_files         (void)
 char
 poly_rptg_ylibs         (void)
 {
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   tFILE      *x_file      = NULL;
-   tFUNC      *x_func      = NULL;
-   tYLIB      *x_ylib      = NULL;
-   tEXTERN    *x_ext       = NULL;
-   tELIB      *x_elib      = NULL;
-   int         l           =    0;
-   int         n           =    0;
-   int         c           =    0;
-   char        x_uses      [LEN_TERSE] = "";
-   char        x_count     [LEN_TERSE] = "";
-   /*---(walk projects)------------------*/
-   poly_extern_clear_uses ();
-   poly_rptg__header    ();
-   printf ("#@ x-parse   åÏ---·Ï-----------·Ï---···Ï-------------------·Ï---···Ï------------------------·Ï---·Ï---·Ï---·Ï---···Ï---·Ï---·Ï-------------------···Ï-------------------·Ï---·Ï·Ï·Ï·Ï-----æ\n");
-   printf ("#@ titles    åcum··project······cnt····file·················cnt····func······················cnt··top··beg··end····ref··line·ylib···················source···············line·t·c·s·uses··æ\n");
-   printf ("\n");
-   /*> PROJS_line     (my.g_proj, s_options [0], 'h', '#', my.g_projno, 'y');         <*/
-   /*> PROJS_line     (my.g_proj, s_options [0], 'd', '#', my.g_projno, 'y');         <*/
-   x_file = my.g_proj->j_ihead;
-   while (x_file != NULL) {
-      if (x_file->COUNT_YLIBS > 0) {
-         /*> FILES_line     (x_file, s_options [1], 'h', '>', my.g_projno, c, 'y');   <*/
-         /*> FILES_line     (x_file, s_options [1], 'd', '>', my.g_projno, c, 'y');   <*/
-         x_func = x_file->i_chead;
-         while (x_func != NULL) {
-            if (x_func->COUNT_YLIBS > 0) {
-               /*> FUNCS_line     (x_func, POLY_RPTG_HTAGS, 0, 0, 0, 'y');                  <*/
-               c = 0;
-               x_ylib = x_func->c_yhead;
-               while (x_ylib != NULL) {
-                  if (n %  5 == 0 && n > 0)  printf ("\n");
-                  if (n % 25 == 0)  printf ("#cum --proj------ cnt-   ---file------------- cnt-   ---function-------------- -cnt -top -beg -end   ref- line ---ylib-------------   ---source--- line t c s uses--\n\n");
-                  ++n; ++c;
-                  ++x_ylib->ylib->wuse;
-                  ++x_ylib->ylib->elib->wuse;
-                  ystrl4main (x_ylib->ylib->y_count, x_count, 0, 'c', '-', LEN_TERSE);
-                  printf ("%-4d %-12.12s %4d   %-20.20s %4d   %-25.25s %4d %4d %4d %4d   %4d %4d %-20.20s   %-12.12s %4d %c %c %c %6s\n",
-                        n, my.g_proj->j_name, my.g_proj->COUNT_YLIBS,
-                        x_file->i_name, x_file->COUNT_YLIBS,
-                        x_func->c_name, x_func->COUNT_YLIBS, x_func->c_line, x_func->c_beg, x_func->c_end,
-                        c, x_ylib->y_line, x_ylib->y_name,
-                        x_ylib->ylib->elib->name, x_ylib->ylib->line, x_ylib->ylib->type, x_ylib->ylib->cat, x_ylib->ylib->sub, x_count);
-                  x_ylib = x_ylib->y_next;
-               }
-            }
-            x_func = x_func->c_next;
-         }
-      }
-      x_file = x_file->i_next;
-   }
-   /*---(summarize)----------------------*/
-   c = 0;
-   printf ("\n");
-   printf ("# unique ylib external functions\n");
-   printf ("#\n");
-   printf ("#  ref- ---ylib------------- ---source--- here ---all\n");
-   rc = ySORT_by_cursor (B_EXTERN, YDLST_HEAD, &x_ext, NULL);
-   while (x_ext != NULL) {
-      if (x_ext->wuse > 0) {
-         ystrl4main (x_ext->y_count, x_count, 0, 'c', '-', LEN_TERSE);
-         ystrl4main (x_ext->wuse   , x_uses , 0, 'c', '-', LEN_TERSE);
-         printf ("#  %4d %-20.20s %-12.12s %4.4s %6.6s\n", ++c, x_ext->name, x_ext->elib->name, x_uses, x_count);
-      }
-      rc = ySORT_by_cursor (B_EXTERN, YDLST_NEXT, &x_ext, NULL);
-   }
-   c = 0;
-   printf ("\n");
-   printf ("# ylib dependencies\n");
-   printf ("#\n");
-   printf ("#  ref- ---source---\n");
-   rc = ySORT_by_cursor (B_ELIB, YDLST_HEAD, &x_elib, NULL);
-   while (x_elib != NULL) {
-      if (x_elib->wuse > 0) {
-         printf ("#  %4d %-20.20s\n", ++c, x_elib->name);
-      }
-      rc = ySORT_by_cursor (B_ELIB, YDLST_NEXT, &x_elib, NULL);
-   }
-   poly_extern_clear_uses ();
-   printf ("\n");
-   printf ("# total available tracked library dependencies %d\n", ySORT_count (B_ELIB));
-   /*---(walk through list)--------------*/
-   printf ("\n");
-   printf ("# end-of-file.  done, finito, completare, whimper.\n");
-   /*---(complete)-----------------------*/
-   return 0;
+   /*> /+---(locals)-----------+-----+-----+-+/                                                                                                                                                                                <* 
+    *> char        rce         =  -10;                                                                                                                                                                                         <* 
+    *> char        rc          =    0;                                                                                                                                                                                         <* 
+    *> tFILE      *x_file      = NULL;                                                                                                                                                                                         <* 
+    *> tFUNC      *x_func      = NULL;                                                                                                                                                                                         <* 
+    *> tYLIB      *x_ylib      = NULL;                                                                                                                                                                                         <* 
+    *> tEXTERN    *x_ext       = NULL;                                                                                                                                                                                         <* 
+    *> tELIB      *x_elib      = NULL;                                                                                                                                                                                         <* 
+    *> int         l           =    0;                                                                                                                                                                                         <* 
+    *> int         n           =    0;                                                                                                                                                                                         <* 
+    *> int         c           =    0;                                                                                                                                                                                         <* 
+    *> char        x_uses      [LEN_TERSE] = "";                                                                                                                                                                               <* 
+    *> char        x_count     [LEN_TERSE] = "";                                                                                                                                                                               <* 
+    *> /+---(walk projects)------------------+/                                                                                                                                                                                <* 
+    *> EXTERN_clear_uses      ();                                                                                                                                                                                              <* 
+    *> poly_rptg__header    ();                                                                                                                                                                                                <* 
+    *> printf ("#@ x-parse   åÏ---·Ï-----------·Ï---···Ï-------------------·Ï---···Ï------------------------·Ï---·Ï---·Ï---·Ï---···Ï---·Ï---·Ï-------------------···Ï-------------------·Ï---·Ï·Ï·Ï·Ï-----æ\n");               <* 
+    *> printf ("#@ titles    åcum··project······cnt····file·················cnt····func······················cnt··top··beg··end····ref··line·ylib···················source···············line·t·c·s·uses··æ\n");               <* 
+    *> printf ("\n");                                                                                                                                                                                                          <* 
+    *> /+> PROJS_line     (my.g_proj, s_options [0], 'h', '#', my.g_projno, 'y');         <+/                                                                                                                                  <* 
+    *> /+> PROJS_line     (my.g_proj, s_options [0], 'd', '#', my.g_projno, 'y');         <+/                                                                                                                                  <* 
+    *> x_file = my.g_proj->j_ihead;                                                                                                                                                                                            <* 
+    *> while (x_file != NULL) {                                                                                                                                                                                                <* 
+    *>    if (x_file->COUNT_YLIBS > 0) {                                                                                                                                                                                       <* 
+    *>       /+> FILES_line     (x_file, s_options [1], 'h', '>', my.g_projno, c, 'y');   <+/                                                                                                                                  <* 
+    *>       /+> FILES_line     (x_file, s_options [1], 'd', '>', my.g_projno, c, 'y');   <+/                                                                                                                                  <* 
+    *>       x_func = x_file->i_chead;                                                                                                                                                                                         <* 
+    *>       while (x_func != NULL) {                                                                                                                                                                                          <* 
+    *>          if (x_func->COUNT_YLIBS > 0) {                                                                                                                                                                                 <* 
+    *>             /+> FUNCS_line     (x_func, POLY_RPTG_HTAGS, 0, 0, 0, 'y');                  <+/                                                                                                                            <* 
+    *>             c = 0;                                                                                                                                                                                                      <* 
+    *>             x_ylib = x_func->c_yhead;                                                                                                                                                                                   <* 
+    *>             while (x_ylib != NULL) {                                                                                                                                                                                    <* 
+    *>                if (n %  5 == 0 && n > 0)  printf ("\n");                                                                                                                                                                <* 
+    *>                if (n % 25 == 0)  printf ("#cum --proj------ cnt-   ---file------------- cnt-   ---function-------------- -cnt -top -beg -end   ref- line ---ylib-------------   ---source--- line t c s uses--\n\n");   <* 
+    *>                ++n; ++c;                                                                                                                                                                                                <* 
+    *>                ++x_ylib->ylib->wuse;                                                                                                                                                                                    <* 
+    *>                ++x_ylib->ylib->elib->wuse;                                                                                                                                                                              <* 
+    *>                ystrl4main (x_ylib->ylib->y_count, x_count, 0, 'c', '-', LEN_TERSE);                                                                                                                                     <* 
+    *>                printf ("%-4d %-12.12s %4d   %-20.20s %4d   %-25.25s %4d %4d %4d %4d   %4d %4d %-20.20s   %-12.12s %4d %c %c %c %6s\n",                                                                                  <* 
+    *>                      n, my.g_proj->j_name, my.g_proj->COUNT_YLIBS,                                                                                                                                                      <* 
+    *>                      x_file->i_name, x_file->COUNT_YLIBS,                                                                                                                                                               <* 
+    *>                      x_func->c_name, x_func->COUNT_YLIBS, x_func->c_line, x_func->c_beg, x_func->c_end,                                                                                                                 <* 
+    *>                      c, x_ylib->y_line, x_ylib->y_name,                                                                                                                                                                 <* 
+    *>                      x_ylib->ylib->elib->name, x_ylib->ylib->line, x_ylib->ylib->type, x_ylib->ylib->cat, x_ylib->ylib->sub, x_count);                                                                                  <* 
+    *>                x_ylib = x_ylib->y_next;                                                                                                                                                                                 <* 
+    *>             }                                                                                                                                                                                                           <* 
+    *>          }                                                                                                                                                                                                              <* 
+    *>          x_func = x_func->c_next;                                                                                                                                                                                       <* 
+    *>       }                                                                                                                                                                                                                 <* 
+    *>    }                                                                                                                                                                                                                    <* 
+    *>    x_file = x_file->i_next;                                                                                                                                                                                             <* 
+    *> }                                                                                                                                                                                                                       <* 
+    *> /+---(summarize)----------------------+/                                                                                                                                                                                <* 
+    *> c = 0;                                                                                                                                                                                                                  <* 
+    *> printf ("\n");                                                                                                                                                                                                          <* 
+    *> printf ("# unique ylib external functions\n");                                                                                                                                                                          <* 
+    *> printf ("#\n");                                                                                                                                                                                                         <* 
+    *> printf ("#  ref- ---ylib------------- ---source--- here ---all\n");                                                                                                                                                     <* 
+    *> rc = ySORT_by_cursor (B_EXTERN, YDLST_HEAD, &x_ext, NULL);                                                                                                                                                              <* 
+    *> while (x_ext != NULL) {                                                                                                                                                                                                 <* 
+    *>    if (x_ext->wuse > 0) {                                                                                                                                                                                               <* 
+    *>       ystrl4main (x_ext->y_count, x_count, 0, 'c', '-', LEN_TERSE);                                                                                                                                                     <* 
+    *>       ystrl4main (x_ext->wuse   , x_uses , 0, 'c', '-', LEN_TERSE);                                                                                                                                                     <* 
+    *>       printf ("#  %4d %-20.20s %-12.12s %4.4s %6.6s\n", ++c, x_ext->name, x_ext->elib->name, x_uses, x_count);                                                                                                          <* 
+    *>    }                                                                                                                                                                                                                    <* 
+    *>    rc = ySORT_by_cursor (B_EXTERN, YDLST_NEXT, &x_ext, NULL);                                                                                                                                                           <* 
+    *> }                                                                                                                                                                                                                       <* 
+    *> c = 0;                                                                                                                                                                                                                  <* 
+    *> printf ("\n");                                                                                                                                                                                                          <* 
+    *> printf ("# ylib dependencies\n");                                                                                                                                                                                       <* 
+   *> printf ("#\n");                                                                                                                                                                                                         <* 
+      *> printf ("#  ref- ---source---\n");                                                                                                                                                                                      <* 
+      *> rc = ySORT_by_cursor (B_ELIB, YDLST_HEAD, &x_elib, NULL);                                                                                                                                                               <* 
+      *> while (x_elib != NULL) {                                                                                                                                                                                                <* 
+         *>    if (x_elib->wuse > 0) {                                                                                                                                                                                              <* 
+            *>       printf ("#  %4d %-20.20s\n", ++c, x_elib->name);                                                                                                                                                                  <* 
+               *>    }                                                                                                                                                                                                                    <* 
+               *>    rc = ySORT_by_cursor (B_ELIB, YDLST_NEXT, &x_elib, NULL);                                                                                                                                                            <* 
+               *> }                                                                                                                                                                                                                       <* 
+               *> EXTERN_clear_uses      ();                                                                                                                                                                                              <* 
+               *> printf ("\n");                                                                                                                                                                                                          <* 
+               *> printf ("# total available tracked library dependencies %d\n", ySORT_count (B_ELIB));                                                                                                                                   <* 
+               *> /+---(walk through list)--------------+/                                                                                                                                                                                <* 
+               *> printf ("\n");                                                                                                                                                                                                          <* 
+               *> printf ("# end-of-file.  done, finito, completare, whimper.\n");                                                                                                                                                        <* 
+               *> /+---(complete)-----------------------+/                                                                                                                                                                                <* 
+               *> return 0;                                                                                                                                                                                                               <*/
 }
 
 char
 poly_rptg_exts          (void)
 {
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   tELIB      *x_elib      = NULL;
-   tEXTERN    *x_ext       = NULL;
-   int         l           =    0;
-   int         n           =    0;
-   int         c           =    0;
-   char        x_count     [LEN_TERSE] = "";
-   char        x_ylibs     [LEN_TERSE] = "";
-   /*---(walk projects)------------------*/
-   poly_rptg__header    ();
-   printf ("#@ x-parse   åÏ---·Ï-----------·Ï---···Ï-------------------·Ï---···Ï------------------------·Ï---·Ï---·Ï---·Ï---···Ï---·Ï---·Ï-------------------···Ï-------------------·Ï---·Ï·Ï·Ï·Ï-----æ\n");
-   printf ("#@ titles    åcum··project······cnt····file·················cnt····func······················cnt··top··beg··end····ref··line·ylib···················source···············line·t·c·s·uses··æ\n");
-   rc = ySORT_by_cursor (B_ELIB, YDLST_HEAD, &x_elib, NULL);
-   while (x_elib != NULL) {
-      rc = ySORT_by_cursor (B_EXTERN, YDLST_HEAD, &x_ext, NULL);
-      c = 0;
-      while (x_ext != NULL) {
-         if (x_ext->elib == x_elib && x_ext->type == 'p') {
-            /*> if (x_ext->y_count > 0) {                                             <*/
-            if (c == 0) {
-               printf ("\n");
-               printf ("%-20.20s (%d)\n", x_elib->name, x_elib->count);
-            }
-            ystrl4main (x_ext->count  , x_count, 0, 'c', '-', LEN_TERSE);
-            ystrl4main (x_ext->y_count, x_ylibs, 0, 'c', '-', LEN_TERSE);
-            printf ("%5d %4d %-20.20s %6.6s %6.6s %4.4d %c %c %c\n", ++n, ++c, x_ext->name, x_count, x_ylibs, x_ext->line, x_ext->type, x_ext->cat, x_ext->sub);
-            /*> }                                                                     <*/
-         }
-         rc = ySORT_by_cursor (B_EXTERN, YDLST_NEXT, &x_ext, NULL);
-      }
-      rc = ySORT_by_cursor (B_ELIB, YDLST_NEXT, &x_elib, NULL);
-   }
-   /*---(walk through list)--------------*/
-   printf ("\n");
-   printf ("# end-of-file.  done, finito, completare, whimper.\n");
-   /*---(complete)-----------------------*/
-   return 0;
+   /*> /+---(locals)-----------+-----+-----+-+/                                                                                                                                                                    <* 
+    *> char        rce         =  -10;                                                                                                                                                                             <* 
+    *> char        rc          =    0;                                                                                                                                                                             <* 
+    *> tELIB      *x_elib      = NULL;                                                                                                                                                                             <* 
+    *> tEXTERN    *x_ext       = NULL;                                                                                                                                                                             <* 
+    *> int         l           =    0;                                                                                                                                                                             <* 
+    *> int         n           =    0;                                                                                                                                                                             <* 
+    *> int         c           =    0;                                                                                                                                                                             <* 
+    *> char        x_count     [LEN_TERSE] = "";                                                                                                                                                                   <* 
+    *> char        x_ylibs     [LEN_TERSE] = "";                                                                                                                                                                   <* 
+    *> /+---(walk projects)------------------+/                                                                                                                                                                    <* 
+    *> poly_rptg__header    ();                                                                                                                                                                                    <* 
+    *> printf ("#@ x-parse   åÏ---·Ï-----------·Ï---···Ï-------------------·Ï---···Ï------------------------·Ï---·Ï---·Ï---·Ï---···Ï---·Ï---·Ï-------------------···Ï-------------------·Ï---·Ï·Ï·Ï·Ï-----æ\n");   <* 
+    *> printf ("#@ titles    åcum··project······cnt····file·················cnt····func······················cnt··top··beg··end····ref··line·ylib···················source···············line·t·c·s·uses··æ\n");   <* 
+    *> rc = ySORT_by_cursor (B_ELIB, YDLST_HEAD, &x_elib, NULL);                                                                                                                                                   <* 
+    *> while (x_elib != NULL) {                                                                                                                                                                                    <* 
+    *>    rc = ySORT_by_cursor (B_EXTERN, YDLST_HEAD, &x_ext, NULL);                                                                                                                                               <* 
+    *>    c = 0;                                                                                                                                                                                                   <* 
+    *>    while (x_ext != NULL) {                                                                                                                                                                                  <* 
+    *>       if (x_ext->elib == x_elib && x_ext->type == 'p') {                                                                                                                                                    <* 
+    *>          /+> if (x_ext->y_count > 0) {                                             <+/                                                                                                                      <* 
+    *>          if (c == 0) {                                                                                                                                                                                      <* 
+    *>             printf ("\n");                                                                                                                                                                                  <* 
+    *>             printf ("%-20.20s (%d)\n", x_elib->name, x_elib->count);                                                                                                                                        <* 
+    *>          }                                                                                                                                                                                                  <* 
+    *>          ystrl4main (x_ext->count  , x_count, 0, 'c', '-', LEN_TERSE);                                                                                                                                      <* 
+    *>          ystrl4main (x_ext->y_count, x_ylibs, 0, 'c', '-', LEN_TERSE);                                                                                                                                      <* 
+    *>          printf ("%5d %4d %-20.20s %6.6s %6.6s %4.4d %c %c %c\n", ++n, ++c, x_ext->name, x_count, x_ylibs, x_ext->line, x_ext->type, x_ext->cat, x_ext->sub);                                               <* 
+    *>          /+> }                                                                     <+/                                                                                                                      <* 
+    *>       }                                                                                                                                                                                                     <* 
+    *>       rc = ySORT_by_cursor (B_EXTERN, YDLST_NEXT, &x_ext, NULL);                                                                                                                                            <* 
+    *>    }                                                                                                                                                                                                        <* 
+    *>    rc = ySORT_by_cursor (B_ELIB, YDLST_NEXT, &x_elib, NULL);                                                                                                                                                <* 
+    *> }                                                                                                                                                                                                           <* 
+    *> /+---(walk through list)--------------+/                                                                                                                                                                    <* 
+    *> printf ("\n");                                                                                                                                                                                              <* 
+    *> printf ("# end-of-file.  done, finito, completare, whimper.\n");                                                                                                                                            <* 
+    *> /+---(complete)-----------------------+/                                                                                                                                                                    <* 
+    *> return 0;                                                                                                                                                                                                   <*/
 }
 
 
@@ -870,83 +870,83 @@ poly_rptg_dump          (void)
 char
 poly_rptg_extern        (tEXTERN *a_extern)
 {
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   int         c           =    0;
-   tYLIB      *x_ylib      = NULL;
-   tPROJ      *x_proj      = NULL;
-   tFILE      *x_file      = NULL;
-   tFUNC      *x_func      = NULL;
-   /*---(header)-------------------------*/
-   DEBUG_OUTP   yLOG_enter   (__FUNCTION__);
-   /*---(find target)--------------------*/
-   rc = poly_rptg_projfilter ();
-   DEBUG_PROG   yLOG_point   ("filter"     , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(projects)-----------------------*/
-   if (my.g_titles == RPTG_TITLES) {
-      printf ("## external function call usage report\n");
-      printf ("##    generated by polymnia-hymnos (many praises) muse of divine hymns, c language, dance, geometry, and grammar\n");
-      printf ("##    target extern : %s\n", a_extern->name);
-   }
-   if (my.g_titles == RPTG_TREEVIEW) {
-      printf ("## yLIB (external) treeview report for %s\n", a_extern->name);
-      printf ("##    generated by polymnia --extern %s --treeview\n", a_extern->name);
-   }
-   DEBUG_OUTP   yLOG_point   ("a_extern"  , a_extern);
-   DEBUG_OUTP   yLOG_info    ("->name"    , a_extern->name);
-   x_ylib = a_extern->y_head;
-   DEBUG_OUTP   yLOG_point   ("x_ylib"    , x_ylib);
-   while (x_ylib != NULL) {
-      /*---(project filtering)-----------*/
-      if (my.g_proj != NULL && x_ylib->y_func->c_file->i_proj != my.g_proj) {
-         x_ylib = x_ylib->e_next;
-         DEBUG_OUTP   yLOG_point   ("x_ylib"    , x_ylib);
-         continue;
-      }
-      /*---(headers)---------------------*/
-      if (my.g_titles == RPTG_TITLES && c % 25 == 0)  printf ("\n##---project-------------  ---source-file-----------  line  ---source-function-------\n");
-      if (my.g_titles == RPTG_TITLES && c %  5 == 0)  printf ("\n");
-      DEBUG_OUTP   yLOG_info    ("->name"    , x_ylib->y_name);
-      /*---(tree view)-------------------*/
-      if (my.g_titles == RPTG_TREEVIEW) {
-         if (x_ylib->y_func->c_file->i_proj != x_proj) {
-            x_file = NULL;
-            printf ("\n");
-            printf ("%-25.25s\n", x_ylib->y_func->c_file->i_proj->j_name);
-         }
-         if (x_ylib->y_func->c_file != x_file) {
-            x_func  = NULL;
-            if (x_file != NULL)  printf ("\n");
-            printf ("   %-25.25s\n", x_ylib->y_func->c_file->i_name);
-         } 
-         if (x_ylib->y_func != x_func) {
-            if (x_func != NULL)  printf ("\n");
-            printf ("      %-25.25s", x_ylib->y_func->c_name);
-         } 
-         printf ("%4d,", x_ylib->y_line);
-         x_proj = x_ylib->y_func->c_file->i_proj;
-         x_file = x_ylib->y_func->c_file;
-         x_func = x_ylib->y_func;
-      }
-      /*---(normal view)-----------------*/
-      else {
-         printf ("%-25.25s  %-25.25s  %-25.25s  %4d  %-25.25s\n", a_extern->name, x_ylib->y_func->c_file->i_proj->j_name, x_ylib->y_func->c_file->i_name, x_ylib->y_line, x_ylib->y_func->c_name);
-      }
-      /*---(next)------------------------*/
-      ++c;
-      x_ylib = x_ylib->e_next;
-      DEBUG_OUTP   yLOG_point   ("x_ylib"    , x_ylib);
-      /*---(done)------------------------*/
-   }
-   if (my.g_titles == RPTG_TITLES)  printf ("\n## %d total references, %d shown\n", a_extern->y_count, c);
-   /*---(complete)-----------------------*/
-   DEBUG_OUTP   yLOG_exit    (__FUNCTION__);
-   return 0;
+   /*> /+---(locals)-----------+-----+-----+-+/                                                                                                                                                          <* 
+    *> char        rce         =  -10;                                                                                                                                                                   <* 
+    *> char        rc          =    0;                                                                                                                                                                   <* 
+    *> int         c           =    0;                                                                                                                                                                   <* 
+    *> tYLIB      *x_ylib      = NULL;                                                                                                                                                                   <* 
+    *> tPROJ      *x_proj      = NULL;                                                                                                                                                                   <* 
+    *> tFILE      *x_file      = NULL;                                                                                                                                                                   <* 
+    *> tFUNC      *x_func      = NULL;                                                                                                                                                                   <* 
+    *> /+---(header)-------------------------+/                                                                                                                                                          <* 
+    *> DEBUG_OUTP   yLOG_enter   (__FUNCTION__);                                                                                                                                                         <* 
+    *> /+---(find target)--------------------+/                                                                                                                                                          <* 
+    *> rc = poly_rptg_projfilter ();                                                                                                                                                                     <* 
+    *> DEBUG_PROG   yLOG_point   ("filter"     , rc);                                                                                                                                                    <* 
+    *> --rce;  if (rc < 0) {                                                                                                                                                                             <* 
+    *>    DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                                                                                                                                                 <* 
+    *>    return rce;                                                                                                                                                                                    <* 
+    *> }                                                                                                                                                                                                 <* 
+    *> /+---(projects)-----------------------+/                                                                                                                                                          <* 
+    *> if (my.g_titles == RPTG_TITLES) {                                                                                                                                                                 <* 
+    *>    printf ("## external function call usage report\n");                                                                                                                                           <* 
+    *>    printf ("##    generated by polymnia-hymnos (many praises) muse of divine hymns, c language, dance, geometry, and grammar\n");                                                                 <* 
+    *>    printf ("##    target extern : %s\n", a_extern->name);                                                                                                                                         <* 
+    *> }                                                                                                                                                                                                 <* 
+    *> if (my.g_titles == RPTG_TREEVIEW) {                                                                                                                                                               <* 
+    *>    printf ("## yLIB (external) treeview report for %s\n", a_extern->name);                                                                                                                        <* 
+    *>    printf ("##    generated by polymnia --extern %s --treeview\n", a_extern->name);                                                                                                               <* 
+    *> }                                                                                                                                                                                                 <* 
+    *> DEBUG_OUTP   yLOG_point   ("a_extern"  , a_extern);                                                                                                                                               <* 
+    *> DEBUG_OUTP   yLOG_info    ("->name"    , a_extern->name);                                                                                                                                         <* 
+    *> x_ylib = a_extern->y_head;                                                                                                                                                                        <* 
+    *> DEBUG_OUTP   yLOG_point   ("x_ylib"    , x_ylib);                                                                                                                                                 <* 
+    *> while (x_ylib != NULL) {                                                                                                                                                                          <* 
+    *>    /+---(project filtering)-----------+/                                                                                                                                                          <* 
+    *>    if (my.g_proj != NULL && x_ylib->y_func->c_file->i_proj != my.g_proj) {                                                                                                                        <* 
+    *>       x_ylib = x_ylib->e_next;                                                                                                                                                                    <* 
+    *>       DEBUG_OUTP   yLOG_point   ("x_ylib"    , x_ylib);                                                                                                                                           <* 
+    *>       continue;                                                                                                                                                                                   <* 
+    *>    }                                                                                                                                                                                              <* 
+    *>    /+---(headers)---------------------+/                                                                                                                                                          <* 
+    *>    if (my.g_titles == RPTG_TITLES && c % 25 == 0)  printf ("\n##---project-------------  ---source-file-----------  line  ---source-function-------\n");                                          <* 
+    *>    if (my.g_titles == RPTG_TITLES && c %  5 == 0)  printf ("\n");                                                                                                                                 <* 
+    *>    DEBUG_OUTP   yLOG_info    ("->name"    , x_ylib->y_name);                                                                                                                                      <* 
+    *>    /+---(tree view)-------------------+/                                                                                                                                                          <* 
+    *>    if (my.g_titles == RPTG_TREEVIEW) {                                                                                                                                                            <* 
+    *>       if (x_ylib->y_func->c_file->i_proj != x_proj) {                                                                                                                                             <* 
+    *>          x_file = NULL;                                                                                                                                                                           <* 
+    *>          printf ("\n");                                                                                                                                                                           <* 
+    *>          printf ("%-25.25s\n", x_ylib->y_func->c_file->i_proj->j_name);                                                                                                                           <* 
+    *>       }                                                                                                                                                                                           <* 
+    *>       if (x_ylib->y_func->c_file != x_file) {                                                                                                                                                     <* 
+    *>          x_func  = NULL;                                                                                                                                                                          <* 
+    *>          if (x_file != NULL)  printf ("\n");                                                                                                                                                      <* 
+    *>          printf ("   %-25.25s\n", x_ylib->y_func->c_file->i_name);                                                                                                                                <* 
+    *>       }                                                                                                                                                                                           <* 
+    *>       if (x_ylib->y_func != x_func) {                                                                                                                                                             <* 
+    *>          if (x_func != NULL)  printf ("\n");                                                                                                                                                      <* 
+    *>          printf ("      %-25.25s", x_ylib->y_func->c_name);                                                                                                                                       <* 
+    *>       }                                                                                                                                                                                           <* 
+    *>       printf ("%4d,", x_ylib->y_line);                                                                                                                                                            <* 
+    *>       x_proj = x_ylib->y_func->c_file->i_proj;                                                                                                                                                    <* 
+    *>       x_file = x_ylib->y_func->c_file;                                                                                                                                                            <* 
+    *>       x_func = x_ylib->y_func;                                                                                                                                                                    <* 
+    *>    }                                                                                                                                                                                              <* 
+    *>    /+---(normal view)-----------------+/                                                                                                                                                          <* 
+    *>    else {                                                                                                                                                                                         <* 
+    *>       printf ("%-25.25s  %-25.25s  %-25.25s  %4d  %-25.25s\n", a_extern->name, x_ylib->y_func->c_file->i_proj->j_name, x_ylib->y_func->c_file->i_name, x_ylib->y_line, x_ylib->y_func->c_name);   <* 
+    *>    }                                                                                                                                                                                              <* 
+    *>    /+---(next)------------------------+/                                                                                                                                                          <* 
+    *>    ++c;                                                                                                                                                                                           <* 
+    *>    x_ylib = x_ylib->e_next;                                                                                                                                                                       <* 
+    *>    DEBUG_OUTP   yLOG_point   ("x_ylib"    , x_ylib);                                                                                                                                              <* 
+   *>    /+---(done)------------------------+/                                                                                                                                                          <* 
+      *> }                                                                                                                                                                                                 <* 
+      *> if (my.g_titles == RPTG_TITLES)  printf ("\n## %d total references, %d shown\n", a_extern->y_count, c);                                                                                           <* 
+      *> /+---(complete)-----------------------+/                                                                                                                                                          <* 
+      *> DEBUG_OUTP   yLOG_exit    (__FUNCTION__);                                                                                                                                                         <* 
+      *> return 0;                                                                                                                                                                                         <*/
 }
 
 char
@@ -955,7 +955,7 @@ poly__rptg_htags_pre    (tFILE *a_file)
 }
 
 char
-poly_rptg_htags         (tPROJ *a_proj)
+poly_rptg_htags_OLD     (tPROJ *a_proj)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -992,40 +992,138 @@ poly_rptg_htags         (tPROJ *a_proj)
           *> printf ("%s\n", poly_cats_header (4, "debug", x_file->COUNT_DEBUG, x_file->i_proj->COUNT_DEBUG));   <* 
           *> printf ("%s\n", poly_cats_header (3, "code" , x_file->COUNT_CODE , x_file->i_proj->COUNT_CODE ));   <* 
           *> printf ("%s\n", poly_cats_header (2, "slocl", x_file->COUNT_SLOCL, x_file->i_proj->COUNT_SLOCL));   <*/
-         printf ("%s\n", poly_cats_header (7, "line" , x_file->COUNT_LINES, x_file->i_proj->COUNT_LINES));
-         printf ("%s\n", poly_cats_header (6, "empt" , x_file->COUNT_EMPTY, x_file->i_proj->COUNT_EMPTY));
-         printf ("%s\n", poly_cats_header (5, "docs" , x_file->COUNT_DOCS , x_file->i_proj->COUNT_DOCS ));
-         printf ("%s\n", poly_cats_header (4, "dbug" , x_file->COUNT_DEBUG, x_file->i_proj->COUNT_DEBUG));
-         printf ("%s\n", poly_cats_header (3, "code" , x_file->COUNT_CODE , x_file->i_proj->COUNT_CODE ));
-         printf ("%s\n", poly_cats_header (2, "sloc" , x_file->COUNT_SLOCL, x_file->i_proj->COUNT_SLOCL));
+         printf ("%s\n", poly_cats_header (7, "line" , x_file->i_nlines, x_file->i_proj->j_nlines));
+         printf ("%s\n", poly_cats_header (6, "empt" , x_file->i_nempty, x_file->i_proj->j_nempty));
+         printf ("%s\n", poly_cats_header (5, "docs" , x_file->i_ndocs , x_file->i_proj->j_ndocs ));
+         printf ("%s\n", poly_cats_header (4, "dbug" , x_file->i_ndebug, x_file->i_proj->j_ndebug));
+         printf ("%s\n", poly_cats_header (3, "code" , x_file->i_ncode , x_file->i_proj->j_ncode ));
+         printf ("%s\n", poly_cats_header (2, "sloc" , x_file->i_nslocl, x_file->i_proj->j_nslocl));
+         printf ("%s\n", poly_cats_header (2, "data" , x_file->i_ndata , x_file->i_proj->j_ndata));
          printf ("%s\n", poly_cats_header (1, ""     , 0                   , 0                       ));
          printf ("%s\n", FUNCS_line       (NULL, POLY_RPTG_HTAGS, 0, 0, x_file->i_ccount, '-'));
       }
       x_func = NULL;
-      rc = poly_code_nextfunc (x_file, &x_func);
+      rc = CODE_next_func     (x_file, &x_func);
       DEBUG_PROG   yLOG_value   ("nexttag"   , rc);
       DEBUG_PROG   yLOG_point   ("x_func"    , x_func);
       while (rc >= 0)  {
          DEBUG_PROG   yLOG_info    ("name"      , x_func->c_name);
          printf ("%s\n", FUNCS_line     (x_func, POLY_RPTG_HTAGS, 0, 0, 0, '-'));
-         rc = poly_code_nextfunc (x_file, &x_func);
+         rc = CODE_next_func     (x_file, &x_func);
          DEBUG_PROG   yLOG_value   ("nexttag"   , rc);
          DEBUG_PROG   yLOG_point   ("x_func"    , x_func);
       }
       printf ("\n");
       printf ("footprint\n");
-      ystrl4main (x_file->COUNT_TEXT       , s , 0, 'c', '-', LEN_TERSE);
+      ystrl4main (x_file->COUNT_TEXT         , s , 0, 'c', '-', LEN_TERSE);
       ystrl4main (x_file->i_proj->COUNT_TEXT , t , 0, 'c', '-', LEN_TERSE);
       printf ("txt %7.7s %8.8s\n", s, t);
-      ystrl4main (x_file->COUNT_DATA       , s , 0, 'c', '-', LEN_TERSE);
+      ystrl4main (x_file->COUNT_DATA         , s , 0, 'c', '-', LEN_TERSE);
       ystrl4main (x_file->i_proj->COUNT_DATA , t , 0, 'c', '-', LEN_TERSE);
       printf ("dat %7.7s %8.8s\n", s, t);
-      ystrl4main (x_file->COUNT_BSS        , s , 0, 'c', '-', LEN_TERSE);
+      ystrl4main (x_file->COUNT_BSS          , s , 0, 'c', '-', LEN_TERSE);
       ystrl4main (x_file->i_proj->COUNT_BSS  , t , 0, 'c', '-', LEN_TERSE);
       printf ("bss %7.7s %8.8s\n", s, t);
       /*> printf ("text %6d %7d\n", x_file->COUNT_TEXT, x_file->i_proj->COUNT_TEXT);    <* 
        *> printf ("data %6d %7d\n", x_file->COUNT_DATA, x_file->i_proj->COUNT_DATA);    <* 
        *> printf ("bss  %6d %7d\n", x_file->COUNT_BSS , x_file->i_proj->COUNT_BSS);     <*/
+      printf ("\n");
+      printf ("debugging details\n");
+      ystrl4main (x_file->i_ndocs_multi          , s , 0, 'c', '-', LEN_TERSE);
+      printf ("doc_multi    %7.7s\n", s);
+      ystrl4main (x_file->i_ndocs_single         , s , 0, 'c', '-', LEN_TERSE);
+      printf ("doc_single   %7.7s\n", s);
+      ystrl4main (x_file->i_ndocs_temp           , s , 0, 'c', '-', LEN_TERSE);
+      printf ("doc_temp     %7.7s\n", s);
+      ystrl4main (x_file->i_ndocs_stemp          , s , 0, 'c', '-', LEN_TERSE);
+      printf ("doc_stemp    %7.7s\n", s);
+      ystrl4main (x_file->i_ndocs_partial        , s , 0, 'c', '-', LEN_TERSE);
+      printf ("doc_partial  %7.7s\n", s);
+      ystrl4main (x_file->i_ndocs_depr           , s , 0, 'c', '-', LEN_TERSE);
+      printf ("doc_depr     %7.7s\n", s);
+      ystrl4main (x_file->i_ndocs_testing        , s , 0, 'c', '-', LEN_TERSE);
+      printf ("doc_testing  %7.7s\n", s);
+      ystrl4main (x_file->i_ndocs_metis          , s , 0, 'c', '-', LEN_TERSE);
+      printf ("doc_metis    %7.7s\n", s);
+      if (my.g_rptg == POLY_RPTG_HTAGS)  for (i = 0; i < 70 - x_file->i_ccount; ++i)  printf ("\n");
+      else         printf ("\n\n");
+      x_file = x_file->i_next;
+      DEBUG_PROG   yLOG_point   ("x_file"    , x_file);
+   }
+   /*---(complete)-----------------------*/
+   DEBUG_PROG   yLOG_exit    (__FUNCTION__);
+   return 0;
+}
+
+char*
+RPTG__htags_lines       (char a_head [LEN_TERSE], int a_in_file, int a_in_proj)
+{
+   sprintf  (g_print, "%-4.4s ", a_head);
+   ystrlcat (g_print, ystrl4quick ((double) a_in_file, '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);
+   ystrlcat (g_print, " ", LEN_RECD);
+   ystrlcat (g_print, ystrl4quick ((double) a_in_proj, '>', ',', 0, '-', '.', '´', '-',  7), LEN_RECD);
+   return g_print;
+}
+
+char
+RPTG_htags              (tPROJ *a_proj)
+{
+   /*---(locals)-----------+-----+-----+-*/
+   char        rce         =  -10;
+   char        rc          =    0;
+   tFILE      *x_file      = NULL;
+   tFUNC      *x_func      = NULL;
+   int         i           =    0;
+   char        t           [LEN_HUND]  = "";
+   char        s           [LEN_TERSE] = "";
+   char        x_single    =  ' ';
+   /*---(header)-------------------------*/
+   DEBUG_PROG   yLOG_enter   (__FUNCTION__);
+   /*---(defense)------------------------*/
+   DEBUG_PROG   yLOG_point   ("a_proj"    , a_proj);
+   --rce;  if (a_proj == NULL) {
+      rc = ySORT_by_cursor (B_PROJ, YDLST_HEAD, &a_proj, NULL);
+      DEBUG_PROG   yLOG_point   ("a_proj"    , a_proj);
+      if (a_proj == NULL) {
+         DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
+         return rce;
+      }
+   }
+   /*---(output)-------------------------*/
+   DEBUG_PROG   yLOG_note    ("review all tags and code");
+   x_file = a_proj->j_ihead;
+   DEBUG_PROG   yLOG_point   ("x_file"    , x_file);
+   while (x_file != NULL) {
+      DEBUG_PROG   yLOG_info    ("file name" , x_file->i_name);
+      /*---(top)-------------------------*/
+      /*> printf ("%-34.34s § FILE\n", ystrlpadquick  (x_file->i_name, '<', '.', 34));   <*/
+      printf ("%-34.34s   FILE\n", x_file->i_name);
+      printf ("%s\n", RPTG__htags_lines ("line" , x_file->i_nlines, x_file->i_proj->j_nlines));
+      printf ("%s\n", RPTG__htags_lines ("empt" , x_file->i_nempty, x_file->i_proj->j_nempty));
+      printf ("%s\n", RPTG__htags_lines ("docs" , x_file->i_ndocs , x_file->i_proj->j_ndocs ));
+      printf ("%s\n", RPTG__htags_lines ("dbug" , x_file->i_ndebug, x_file->i_proj->j_ndebug));
+      printf ("%s\n", RPTG__htags_lines ("code" , x_file->i_ncode , x_file->i_proj->j_ncode ));
+      printf ("%s\n", RPTG__htags_lines ("sloc" , x_file->i_nslocl, x_file->i_proj->j_nslocl));
+      printf ("%s\n", RPTG__htags_lines ("data" , x_file->i_ndata , x_file->i_proj->j_ndata));
+      printf ("\n");
+      /*---(functions)-------------------*/
+      sprintf (t, "²²²functions²(%d)²²²²²²²²²²²²²²²²²²²²²²", x_file->i_ccount);
+      printf ("%-34.34s § ··line § ²²²²²²²²²²²file²²²²²²²²²²²²²²² §\n", t);
+      x_func = x_file->i_chead;
+      DEBUG_PROG   yLOG_point   ("x_func"    , x_func);
+      while (x_func != NULL) {
+         DEBUG_PROG   yLOG_info    ("name"      , x_func->c_name);
+         if      (strncmp (x_func->c_name, "o___", 4) == 0)  x_single = ' ';
+         else if (x_func->c_line      == x_func->c_end)      x_single = '·';
+         else if (x_func->c_line + 10 >= x_func->c_end)      x_single = 'á';
+         else                                                x_single = ' ';
+         printf ("%-2.2s %c%-30.30s § %6d § %-30.30s §\n", x_func->c_hint, x_single, x_func->c_name, x_func->c_line, x_func->c_file->i_name);
+         x_func = x_func->c_next;
+         DEBUG_PROG   yLOG_point   ("x_func"    , x_func);
+      }
+      if (x_file->i_ccount == 0)  printf ("    (n/a)\n");
+      printf ("²²²end²of²list²²²²²²²²²²²²²²²²²²²² § ··line § ²²²²²²²²²²²file²²²²²²²²²²²²²²² §\n");
+      /*---(spacers)---------------------*/
       if (my.g_rptg == POLY_RPTG_HTAGS)  for (i = 0; i < 70 - x_file->i_ccount; ++i)  printf ("\n");
       else         printf ("\n\n");
       x_file = x_file->i_next;
@@ -1055,7 +1153,7 @@ poly_rptg_func          (void)
    DEBUG_PROG   yLOG_enter   (__FUNCTION__);
    /*---(find function)------------------*/
    DEBUG_PROG   yLOG_info    ("funcname"  , my.g_funcname);
-   FUNCS_by_name      (my.g_funcname, &x_func);
+   FUNCS_by_name      (my.g_funcname, &x_func, NULL, NULL, NULL);
    DEBUG_PROG   yLOG_point   ("x_func"    , x_func);
    --rce;  if (x_func == NULL) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
@@ -1079,13 +1177,13 @@ poly_rptg_func          (void)
    printf ("   location   head %4d, beg %4d, end %4d\n", x_func->c_line, x_func->c_beg, x_func->c_end);
    printf ("\n");
    /*---(display summary)----------------*/
-   poly_cats_by_index (x_func, i, &x_grp, &x_sub, x_name, x_desc, &x_set);
+   /*> poly_cats_by_index (x_func, i, &x_grp, &x_sub, x_name, x_desc, &x_set);        <*/
    printf ("-  -----complexity------   -------integration-------   -----watch-points-----\n");
-   printf ("%c %s\n\n", x_set, poly_cats_comment (x_func));
+   /*> printf ("%c %s\n\n", x_set, poly_cats_comment (x_func));                       <*/
    /*---(display cats)-------------------*/
    while (rc >= 0) {
       ++i;
-      rc = poly_cats_by_index (x_func, i - 1, &x_grp, &x_sub, x_name, x_desc, &x_set);
+      /*> rc = poly_cats_by_index (x_func, i - 1, &x_grp, &x_sub, x_name, x_desc, &x_set);   <*/
       if (rc <  0)  break;
       if (strcmp (x_name, "")  == 0)  continue;
       if (strcmp (x_name, "·") == 0)  continue;

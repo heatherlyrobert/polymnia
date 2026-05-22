@@ -30,13 +30,12 @@ PROG__unit_quiet   (void)
 char         /*-> set up programgents/debugging ------[ light  [uz.320.011.05]*/ /*-[00.0000.00#.!]-*/ /*-[--.---.---.--]-*/
 PROG__unit_loud      (void)
 {
-   char        x_argc      = 4;
-   char       *x_args [4]  = { "polymnia_unit", "@@kitchen", "@@nosort" , "@@yscore" };
+   char        x_argc      = 3;
+   char       *x_args [3]  = { "polymnia_unit", "@@kitchen", "@@nosort" };
    getcwd (u_home, LEN_PATH);
    PROG_debugging (x_argc, x_args);
-   yURG_by_name   ("kitchen"      , YURG_ON);
-   yURG_by_name   ("yexec"        , YURG_ON);
-   yURG_by_name   ("YSORT"        , YURG_ON);
+   /*> yURG_by_name   ("yexec"        , YURG_ON);                                     <*/
+   /*> yURG_by_name   ("YSORT"        , YURG_ON);                                     <*/
    PROG_startup   (x_argc, x_args);
    return 0;
 }

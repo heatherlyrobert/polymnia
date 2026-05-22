@@ -201,14 +201,26 @@ PROG_reset_everything   (void)
    my.f_units     = NULL;
    my.f_scrps     = NULL;
    my.f_error     = stderr;
+   /*---(counts)------------*/
+   my.g_nproj     = 0;;
+   my.g_nfile     = 0;;
+   my.g_nfunc     = 0;;
+   /*---(lines)-------------*/
+   my.g_nlines    = 0;;
+   my.g_nempty    = 0;;
+   my.g_ndocs     = 0;;
+   my.g_ndebug    = 0;;
+   my.g_ncode     = 0;;
+   my.g_nslocl    = 0;;
+   my.g_ndata     = 0;;
    /*---(global counts)------------------*/
-   DEBUG_PROG   yLOG_note    ("initialize global counts");
-   rc = poly_cats_counts_clear (my.counts);
-   DEBUG_PROG  yLOG_value   ("cats"      , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
+   /*> DEBUG_PROG   yLOG_note    ("initialize global counts");                        <*/
+   /*> rc = poly_cats_counts_clear (my.counts);                                       <* 
+    *> DEBUG_PROG  yLOG_value   ("cats"      , rc);                                   <* 
+    *> --rce;  if (rc < 0) {                                                          <* 
+    *>    DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+    *>    return rce;                                                                 <* 
+    *> }                                                                              <*/
    /*---(initialization)-----------------*/
    DEBUG_PROG   yLOG_note    ("run sub initialization functions");
    rc = poly_db_init      ();
@@ -235,12 +247,18 @@ PROG_reset_everything   (void)
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   /*> rc = poly_extern_init  ();                                                     <* 
-    *> DEBUG_PROG  yLOG_value   ("extern"    , rc);                                   <* 
-    *> --rce;  if (rc < 0) {                                                          <* 
-    *>    DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);                              <* 
-    *>    return rce;                                                                 <* 
-    *> }                                                                              <*/
+   rc = EXTERN_init       ();
+   DEBUG_PROG  yLOG_value   ("extern"    , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   rc = STRUC_clear ();
+   DEBUG_PROG  yLOG_value   ("struc"     , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
    rc = VARS_init  ();
    DEBUG_PROG  yLOG_value   ("vars"      , rc);
    --rce;  if (rc < 0) {
@@ -389,7 +407,7 @@ PROG__args              (int a_argc, char *a_argv[])
       /*> else if (strcmp (a, "--local"     ) == 0)  rc = poly_db_cli  ("polymnia_local.db", 'y');   <*/
       else if (strcmp  (a, "--database"     ) == 0)  TWOARG rc = poly_db_cli      (a_argv [i], 'y');
       /*> else if (strcmp (a, "--world"     ) == 0)  TWOARG rc = poly_world_cli   (a_argv [i], 'y');   <*/
-      else if (strcmp  (a, "--external"     ) == 0)  TWOARG rc = poly_extern_cli  (a_argv [i], 'y');
+      /*> else if (strcmp  (a, "--external"     ) == 0)  TWOARG rc = poly_extern_cli  (a_argv [i], 'y');   <*/
       /*---(others)----------------------*/
       else if (strcmp  (a, "--treeview"     ) == 0)  my.g_titles = RPTG_TREEVIEW;
       else if (strcmp  (a, "--debug"        ) == 0)  my.g_filter = FILTER_DEBUG;
@@ -470,8 +488,10 @@ PROG__begin             (void)
    /*---(prepare files)------------------*/
    DEBUG_PROG  yLOG_char    ("use_extern", my.g_run_extr);
    /*> if (my.g_run_extr == 'y') {                                                    <* 
-    *>    rc = poly_extern_load ();                                                   <* 
+    *>    rc = EXTERN_load ();                                                   <* 
     *> }                                                                              <*/
+   /*> rc = EXTERN_load (F_EXTERN);                                                   <*/
+   /*> DEBUG_ARGS  yLOG_value  ("load"      , rc);                                    <*/
    /*---(complete)-----------------------*/
    DEBUG_PROG  yLOG_exit  (__FUNCTION__);
    return 0;
@@ -549,7 +569,7 @@ PROG_summarize          (tPROJ *a_proj)
    while (x_file != NULL) {
       x_tag = x_file->i_chead;
       while (x_tag != NULL)  {
-         poly_cats_function (x_tag);
+         /*> poly_cats_function (x_tag);                                              <*/
          x_tag = x_tag->c_next;
       }
       a_proj->j_funcs += x_file->i_ccount;
@@ -991,7 +1011,7 @@ PROG__end               (void)
    DEBUG_PROG   yLOG_enter   (__FUNCTION__);
    /*---(wrap-up)------------------------*/
    PROJS_purge       ();
-   poly_extern_wrap  ();
+   EXTERN_wrap      ();
    /*> poly_world_wrap   ();                                                          <*/
    /*---(remove global files)------------*/
    system ("rm -f htags.gcalls");

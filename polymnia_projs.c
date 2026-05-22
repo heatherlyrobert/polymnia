@@ -76,11 +76,10 @@ PROJS__wipe        (tPROJ *a_dst)
    a_dst->j_git           =  '·';
    /*---(stats)-------------*/
    a_dst->j_funcs         =    0;
-   poly_cats_counts_clear (a_dst->counts);
+   /*> poly_cats_counts_clear (a_dst->counts);                                        <*/
    /*---(counts)------------*/
    a_dst->j_nfile         =    0;
    a_dst->j_nfunc         =    0;
-   a_dst->j_nylib         =    0;
    /*---(lines)-------------*/
    a_dst->j_nlines        =    0;
    a_dst->j_nempty        =    0;
@@ -88,6 +87,17 @@ PROJS__wipe        (tPROJ *a_dst)
    a_dst->j_ndebug        =    0;
    a_dst->j_ncode         =    0;
    a_dst->j_nslocl        =    0;
+   a_dst->j_ndata         =    0;
+   /*---(debugging)---------*/
+   a_dst->j_ndocs_multi   =    0;
+   a_dst->j_ndocs_single  =    0;
+   a_dst->j_ndocs_temp    =    0;
+   a_dst->j_ndocs_stemp   =    0;
+   /*---(debugging)---------*/
+   a_dst->j_ndocs_partial =    0;
+   a_dst->j_ndocs_depr    =    0;
+   a_dst->j_ndocs_testing =    0;
+   a_dst->j_ndocs_metis   =    0;
    /*---(size)--------------*/
    a_dst->j_text          =    0;
    a_dst->j_data          =    0;
@@ -122,7 +132,6 @@ PROJS_rando             (tPROJ *a_dst)
    /*---(counts)------------*/
    a_dst->j_nfile         =    3;
    a_dst->j_nfunc         =    4;
-   a_dst->j_nylib         =    5;
    /*---(lines)-------------*/
    a_dst->j_nlines        =    6;
    a_dst->j_nempty        =    7;
@@ -130,6 +139,7 @@ PROJS_rando             (tPROJ *a_dst)
    a_dst->j_ndebug        =    9;
    a_dst->j_ncode         =   10;
    a_dst->j_nslocl        =   11;
+   a_dst->j_ndata         =   20;
    /*---(size)--------------*/
    a_dst->j_text          =   12;
    a_dst->j_data          =   13;
@@ -163,7 +173,6 @@ PROJS__memory           (tPROJ *a_proj)
    /*---(counts)-------------------------*/
    yENV_check_num    (a_proj->j_nfile);
    yENV_check_num    (a_proj->j_nfunc);
-   yENV_check_num    (a_proj->j_nylib);
    yENV_check_spacer ();
    /*---(lines)--------------------------*/
    yENV_check_num    (a_proj->j_nlines);
@@ -172,6 +181,7 @@ PROJS__memory           (tPROJ *a_proj)
    yENV_check_num    (a_proj->j_ndebug);
    yENV_check_num    (a_proj->j_ncode);
    yENV_check_num    (a_proj->j_nslocl);
+   yENV_check_num    (a_proj->j_ndata);
    yENV_check_spacer ();
    /*---(size)---------------------------*/
    yENV_check_num    (a_proj->j_text);
@@ -315,7 +325,7 @@ PROJS__hook             (tPROJ *a_proj)
       return rce;
    }
    /*---(update count)-------------------*/
-   ++(my.COUNT_PROJS);
+   ++(my.g_nproj);
    /*---(complete)-----------------------*/
    DEBUG_DATA   yLOG_exit    (__FUNCTION__);
    return 0;
@@ -343,7 +353,7 @@ PROJS__unhook           (tPROJ *a_proj)
       return rce;
    }
    /*---(update count)-------------------*/
-   --(my.COUNT_PROJS);
+   --(my.g_nproj);
    /*---(complete)-----------------------*/
    DEBUG_DATA   yLOG_exit    (__FUNCTION__);
    return 0;
@@ -443,7 +453,7 @@ PROJS__add_full         (char a_name [LEN_LABEL], char a_home [LEN_HUND], char c
    }
    /*---(complete)-----------------------*/
    DEBUG_DATA   yLOG_exit    (__FUNCTION__);
-   return 0;
+   return 1;
 }
 
 char
@@ -587,7 +597,7 @@ PROJS_entry             (tPROJ *a_proj)
             /* master */  "(n/a)", '-', "´", "´",
             /* counts */  -1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
             /* files  */  0, 0, 0, "´", "´",
-            /* lines  */  -1, -1, -1, -1);
+            /* lines  */  -2, -2, -2, -2, -2);
       return unit_answer;
    }
    u = a_proj;
@@ -601,9 +611,9 @@ PROJS_entry             (tPROJ *a_proj)
    }
    DATA__unit_format (
          /* master */  t, '-', "´", "´", 
-         /* counts */  -1, u->COUNT_FILES, u->COUNT_FUNCS, u->COUNT_YLIBS, u->COUNT_LINES, u->COUNT_EMPTY, u->COUNT_DOCS, u->COUNT_DEBUG, u->COUNT_CODE, u->COUNT_SLOCL,
+         /* counts */  -1, u->j_nfile, u->j_nfunc, u->j_nlines, u->j_nempty, u->j_ndocs , u->j_ndebug, u->j_ncode , u->j_nslocl, u->j_ndata ,
          /* files  */  c, x_fore, x_back, s, r,
-         /* lines  */  -1, -1, -1, -1);
+         /* lines  */  -2, -2, -2, -2, -2);
    return unit_answer;
 }
 

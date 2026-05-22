@@ -85,80 +85,80 @@ poly_yjobs_write        (void)
 /*====================------------------------------------====================*/
 static void  o___PROJECT_________o () { return; }
 
-char
-poly_yjobs_pull         (cchar *a_data)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   char        x_name      [LEN_LABEL] = "";
-   tPROJ      *x_proj      = NULL;
-   /*---(header)-------------------------*/
-   DEBUG_PROG    yLOG_enter   (__FUNCTION__);
-   /*---(handle)-------------------------*/
-   DEBUG_PROG    yLOG_note    ("read and verify current project (YJOBS_PULL)");
-   yURG_msg ('>', "read and verify current project (pull)");
-   rc = ystrlproj (a_data, x_name);
-   DEBUG_PROG    yLOG_value   ("ystrlproj" , rc);
-   --rce;  if (rc < 0) {
-      yURG_err ('f', "could not get project name from path");
-      yURG_msg (' ', "");
-      DEBUG_PROG    yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_PROG    yLOG_info    ("x_name"    , x_name);
-   /*---(find target)--------------------*/
-   PROJS_by_name      (x_name, &x_proj);
-   DEBUG_PROG   yLOG_point   ("x_proj"     , x_proj);
-   --rce;  if (x_proj == NULL) {
-      yURG_err ('w', "project does not exist in the database, nothing to do");
-   } else {
-      DEBUG_PROG   yLOG_point   ("->name"     , x_proj->j_name);
-      /*---(remove existing target)---------*/
-      yURG_msg ('-', "remove current project");
-      rc = PROJS_remove     (&x_proj);
-      DEBUG_PROG   yLOG_value   ("proj_del"   , rc);
-      if (rc < 0) {
-         yURG_err ('f', "could not remove project from database");
-         yURG_msg (' ', "");
-         DEBUG_PROG    yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
-      }
-   }
-   /*---(add project)--------------------*/
-   rc = PROJS_add     (x_name, a_data, &x_proj);
-   DEBUG_PROG   yLOG_value   ("add"        , rc);
-   --rce;  if (rc < 0) {
-      yURG_err ('f', "could not add project name to database");
-      yURG_msg (' ', "");
-      DEBUG_PROG    yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_PROG   yLOG_point   ("x_proj"     , x_proj);
-   DEBUG_PROG   yLOG_info    ("->name"     , x_proj->j_name);
-   /*---(save off)-----------------------*/
-   my.g_proj = x_proj;
-   x_proj->j_written = my.runtime;
-   /*---(check project only)-------------*/
-   DEBUG_PROG   yLOG_char    ("run_file"   , my.g_run_file);
-   if (my.g_run_file != 'y') {
-      DEBUG_PROG    yLOG_note    ("did not select gather below project, so done");
-      DEBUG_PROG    yLOG_exit    (__FUNCTION__);
-      return 0;
-   }
-   /*---(analyze project)----------------*/
-   rc = poly_action__gather (x_proj);
-   DEBUG_PROG   yLOG_value   ("gather"     , rc);
-   --rce;  if (rc < 0) {
-      yURG_err ('f', "could not add project data to database");
-      yURG_msg (' ', "");
-      DEBUG_PROG    yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(complete)-----------------------*/
-   DEBUG_PROG    yLOG_exit    (__FUNCTION__);
-   return 0;
-}
+/*> char                                                                                 <* 
+ *> poly_yjobs_pull         (cchar *a_data)                                              <* 
+ *> {                                                                                    <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                          <* 
+ *>    char        rce         =  -10;                                                   <* 
+ *>    char        rc          =    0;                                                   <* 
+ *>    char        x_name      [LEN_LABEL] = "";                                         <* 
+ *>    tPROJ      *x_proj      = NULL;                                                   <* 
+ *>    /+---(header)-------------------------+/                                          <* 
+ *>    DEBUG_PROG    yLOG_enter   (__FUNCTION__);                                        <* 
+ *>    /+---(handle)-------------------------+/                                          <* 
+ *>    DEBUG_PROG    yLOG_note    ("read and verify current project (YJOBS_PULL)");      <* 
+ *>    yURG_msg ('>', "read and verify current project (pull)");                         <* 
+ *>    rc = ystrlproj (a_data, x_name);                                                  <* 
+ *>    DEBUG_PROG    yLOG_value   ("ystrlproj" , rc);                                    <* 
+ *>    --rce;  if (rc < 0) {                                                             <* 
+ *>       yURG_err ('f', "could not get project name from path");                        <* 
+ *>       yURG_msg (' ', "");                                                            <* 
+ *>       DEBUG_PROG    yLOG_exitr   (__FUNCTION__, rce);                                <* 
+ *>       return rce;                                                                    <* 
+ *>    }                                                                                 <* 
+ *>    DEBUG_PROG    yLOG_info    ("x_name"    , x_name);                                <* 
+ *>    /+---(find target)--------------------+/                                          <* 
+ *>    PROJS_by_name      (x_name, &x_proj);                                             <* 
+ *>    DEBUG_PROG   yLOG_point   ("x_proj"     , x_proj);                                <* 
+ *>    --rce;  if (x_proj == NULL) {                                                     <* 
+ *>       yURG_err ('w', "project does not exist in the database, nothing to do");       <* 
+ *>    } else {                                                                          <* 
+ *>       DEBUG_PROG   yLOG_point   ("->name"     , x_proj->j_name);                     <* 
+ *>       /+---(remove existing target)---------+/                                       <* 
+ *>       yURG_msg ('-', "remove current project");                                      <* 
+ *>       rc = PROJS_remove     (&x_proj);                                               <* 
+ *>       DEBUG_PROG   yLOG_value   ("proj_del"   , rc);                                 <* 
+ *>       if (rc < 0) {                                                                  <* 
+ *>          yURG_err ('f', "could not remove project from database");                   <* 
+ *>          yURG_msg (' ', "");                                                         <* 
+ *>          DEBUG_PROG    yLOG_exitr   (__FUNCTION__, rce);                             <* 
+ *>          return rce;                                                                 <* 
+ *>       }                                                                              <* 
+ *>    }                                                                                 <* 
+ *>    /+---(add project)--------------------+/                                          <* 
+ *>    rc = PROJS_add     (x_name, a_data, &x_proj);                                     <* 
+ *>    DEBUG_PROG   yLOG_value   ("add"        , rc);                                    <* 
+ *>    --rce;  if (rc < 0) {                                                             <* 
+ *>       yURG_err ('f', "could not add project name to database");                      <* 
+ *>       yURG_msg (' ', "");                                                            <* 
+ *>       DEBUG_PROG    yLOG_exitr   (__FUNCTION__, rce);                                <* 
+ *>       return rce;                                                                    <* 
+ *>    }                                                                                 <* 
+ *>    DEBUG_PROG   yLOG_point   ("x_proj"     , x_proj);                                <* 
+ *>    DEBUG_PROG   yLOG_info    ("->name"     , x_proj->j_name);                        <* 
+ *>    /+---(save off)-----------------------+/                                          <* 
+ *>    my.g_proj = x_proj;                                                               <* 
+ *>    x_proj->j_written = my.runtime;                                                   <* 
+ *>    /+---(check project only)-------------+/                                          <* 
+ *>    DEBUG_PROG   yLOG_char    ("run_file"   , my.g_run_file);                         <* 
+ *>    if (my.g_run_file != 'y') {                                                       <* 
+ *>       DEBUG_PROG    yLOG_note    ("did not select gather below project, so done");   <* 
+ *>       DEBUG_PROG    yLOG_exit    (__FUNCTION__);                                     <* 
+ *>       return 0;                                                                      <* 
+ *>    }                                                                                 <* 
+ *>    /+---(analyze project)----------------+/                                          <* 
+ *>    rc = poly_action__gather (x_proj);                                                <* 
+ *>    DEBUG_PROG   yLOG_value   ("gather"     , rc);                                    <* 
+ *>    --rce;  if (rc < 0) {                                                             <* 
+ *>       yURG_err ('f', "could not add project data to database");                      <* 
+ *>       yURG_msg (' ', "");                                                            <* 
+ *>       DEBUG_PROG    yLOG_exitr   (__FUNCTION__, rce);                                <* 
+ *>       return rce;                                                                    <* 
+ *>    }                                                                                 <* 
+ *>/+---(complete)-----------------------+/                                          <* 
+ *>    DEBUG_PROG    yLOG_exit    (__FUNCTION__);                                        <* 
+ *>    return 0;                                                                         <* 
+ *> }                                                                                    <*/
 
 char
 poly_yjobs_clear        (cchar *a_data)
@@ -223,7 +223,7 @@ poly_yjobs_localrpt     (void)
    my.g_scope = POLY_FULL;
    my.g_rptg  = POLY_RPTG_HTAGS;
    /*> poly_action_whoami ();                                                         <*/
-   rc = poly_rptg_htags (my.g_proj);
+   rc = RPTG_htags (my.g_proj);
    DEBUG_PROG    yLOG_value   ("htags"     , rc);
    /*---(complete)-----------------------*/
    return rc;
@@ -258,6 +258,8 @@ poly_yjobs_callback     (cchar a_req, cchar *a_data)
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
    char        rc          =    0;
+   char        x_name      [LEN_LABEL] = "";
+   tPROJ      *x_proj      = NULL;
    /*---(header)-------------------------*/
    DEBUG_PROG    yLOG_enter   (__FUNCTION__);
    DEBUG_PROG    yLOG_value   ("a_req"     , a_req);
@@ -281,6 +283,9 @@ poly_yjobs_callback     (cchar a_req, cchar *a_data)
       DEBUG_PROG    yLOG_note    ("YJOBS_PULL");
       /*> rc = poly_yjobs_pull     (a_data);                                          <*/
       rc = PROJS_gather   (a_data, 'y');
+      rc = ystrlproj      (a_data, x_name);
+      rc = PROJS_by_name  (x_name, &x_proj);
+      rc = CODE_gather    (x_proj, '-');
       break;
    case YJOBS_CLEAR    :
       DEBUG_PROG    yLOG_note    ("YJOBS_CLEAR");
