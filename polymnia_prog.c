@@ -205,6 +205,7 @@ PROG_reset_everything   (void)
    my.g_nproj     = 0;;
    my.g_nfile     = 0;;
    my.g_nfunc     = 0;;
+   my.g_ndivs     = 0;;
    /*---(lines)-------------*/
    my.g_nlines    = 0;;
    my.g_nempty    = 0;;
@@ -255,6 +256,12 @@ PROG_reset_everything   (void)
    }
    rc = STRUC_clear ();
    DEBUG_PROG  yLOG_value   ("struc"     , rc);
+   --rce;  if (rc < 0) {
+      DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
+      return rce;
+   }
+   rc = GRAPH_init        ();
+   DEBUG_PROG  yLOG_value   ("graph"     , rc);
    --rce;  if (rc < 0) {
       DEBUG_PROG   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
@@ -537,7 +544,7 @@ static void      o___OTHER______________o (void) {;}
 char
 PROG_prepare            (void)
 {
-   my.COUNT_FILES = my.COUNT_FUNCS = my.COUNT_LINES = my.COUNT_EMPTY = my.COUNT_DOCS  = my.COUNT_DEBUG = my.COUNT_CODE  = my.COUNT_SLOCL = 0;
+   my.g_nfile = my.g_nfunc = my.g_ndivs = my.g_nlines = my.g_nempty = my.g_ndocs  = my.g_ndebug = my.g_ncode  = my.g_nslocl = 0;
    return 0;
 }
 
@@ -554,17 +561,16 @@ PROG_summarize          (tPROJ *a_proj)
    DEBUG_PROG   yLOG_point   ("a_proj"    , a_proj);
    DEBUG_PROG   yLOG_info    ("->j_name"    , a_proj->j_name);
    /*---(prepare)------------------------*/
-   if      (a_proj->COUNT_SLOCL < 100    )  ystrlcpy (a_proj->j_codesize, "u.micro        (< 100 slocl)"             , LEN_DESC);
-   else if (a_proj->COUNT_SLOCL < 500    )  ystrlcpy (a_proj->j_codesize, "t.tiny         (100 - 499 slocl)"         , LEN_DESC);
-   else if (a_proj->COUNT_SLOCL < 2000   )  ystrlcpy (a_proj->j_codesize, "s.small        (500 - 1,999 slocl)"       , LEN_DESC);
-   else if (a_proj->COUNT_SLOCL < 10000  )  ystrlcpy (a_proj->j_codesize, "m.moderate     (2,000 - 9,999 slocl)"     , LEN_DESC);
-   else if (a_proj->COUNT_SLOCL < 50000  )  ystrlcpy (a_proj->j_codesize, "l.large        (10,000 - 49,999 slocl)"   , LEN_DESC);
-   else if (a_proj->COUNT_SLOCL < 250000 )  ystrlcpy (a_proj->j_codesize, "h.huge         (50,000 - 249,999 slocl)"  , LEN_DESC);
-   else if (a_proj->COUNT_SLOCL < 1000000)  ystrlcpy (a_proj->j_codesize, "e.elephantine  (250,000 - 999,999 slocl)" , LEN_DESC);
-   else                                     ystrlcpy (a_proj->j_codesize, "g.gargantuan   (>= 1,000,000 slocl)"      , LEN_DESC);
+   if      (a_proj->j_nslocl < 100    )  ystrlcpy (a_proj->j_codesize, "u.micro        (< 100 slocl)"             , LEN_DESC);
+   else if (a_proj->j_nslocl < 500    )  ystrlcpy (a_proj->j_codesize, "t.tiny         (100 - 499 slocl)"         , LEN_DESC);
+   else if (a_proj->j_nslocl < 2000   )  ystrlcpy (a_proj->j_codesize, "s.small        (500 - 1,999 slocl)"       , LEN_DESC);
+   else if (a_proj->j_nslocl < 10000  )  ystrlcpy (a_proj->j_codesize, "m.moderate     (2,000 - 9,999 slocl)"     , LEN_DESC);
+   else if (a_proj->j_nslocl < 50000  )  ystrlcpy (a_proj->j_codesize, "l.large        (10,000 - 49,999 slocl)"   , LEN_DESC);
+   else if (a_proj->j_nslocl < 250000 )  ystrlcpy (a_proj->j_codesize, "h.huge         (50,000 - 249,999 slocl)"  , LEN_DESC);
+   else if (a_proj->j_nslocl < 1000000)  ystrlcpy (a_proj->j_codesize, "e.elephantine  (250,000 - 999,999 slocl)" , LEN_DESC);
+   else                                  ystrlcpy (a_proj->j_codesize, "g.gargantuan   (>= 1,000,000 slocl)"      , LEN_DESC);
    /*---(output)-------------------------*/
    DEBUG_PROG   yLOG_note    ("review all tags and code");
-   a_proj->j_funcs = 0;
    x_file = a_proj->j_ihead;
    while (x_file != NULL) {
       x_tag = x_file->i_chead;
@@ -572,11 +578,10 @@ PROG_summarize          (tPROJ *a_proj)
          /*> poly_cats_function (x_tag);                                              <*/
          x_tag = x_tag->c_next;
       }
-      a_proj->j_funcs += x_file->i_ccount;
       x_file = x_file->i_next;
    }
    HEADER_grading (a_proj);
-   poly_units_by_func ();
+   /*> poly_units_by_func ();                                                         <*/
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return 0;
@@ -645,25 +650,25 @@ PROG__stats             (void)
    printf ("db     å%sæ\n" , my.n_db);
    printf ("name   å%sæ\n" , g_audit.name);
    printf ("ver    å%sæ\n" , g_audit.vernum);
-   ystrl4main (g_audit.COUNT_PROJS, t , 0, 'c', '-', LEN_LABEL);
+   yconv_4main (NULL, g_audit.A_nproj , LEN_LABEL, 'F', '?', '0', t );
    printf ("projs  %7.7s\n", t);
-   ystrl4main (g_audit.COUNT_FILES, t , 0, 'c', '-', LEN_LABEL);
+   yconv_4main (NULL, g_audit.A_nfile , LEN_LABEL, 'F', '-', '0', t );
    printf ("files  %7.7s\n", t);
-   ystrl4main (g_audit.COUNT_FUNCS, t , 0, 'c', '-', LEN_LABEL);
+   yconv_4main (NULL, g_audit.A_nfunc , LEN_LABEL, 'F', '-', '0', t );
    printf ("funcs  %7.7s\n", t);
-   ystrl4main (g_audit.COUNT_YLIBS, t , 0, 'c', '-', LEN_LABEL);
-   printf ("ylibs  %7.7s\n", t);
-   ystrl4main (g_audit.COUNT_LINES, t , 0, 'c', '-', LEN_LABEL);
+   yconv_4main (NULL, g_audit.A_ndivs , LEN_LABEL, 'F', '-', '0', t );
+   printf ("divs   %7.7s\n", t);
+   yconv_4main (NULL, g_audit.A_nlines, LEN_LABEL, 'F', '-', '0', t );
    printf ("lines  %7.7s\n", t);
-   ystrl4main (g_audit.COUNT_EMPTY, t , 0, 'c', '-', LEN_LABEL);
+   yconv_4main (NULL, g_audit.A_nempty, LEN_LABEL, 'F', '-', '0', t );
    printf ("empty  %7.7s\n", t);
-   ystrl4main (g_audit.COUNT_DOCS , t , 0, 'c', '-', LEN_LABEL);
+   yconv_4main (NULL, g_audit.A_ndocs , LEN_LABEL, 'F', '-', '0', t );
    printf ("docs   %7.7s\n", t);
-   ystrl4main (g_audit.COUNT_DEBUG, t , 0, 'c', '-', LEN_LABEL);
+   yconv_4main (NULL, g_audit.A_ndebug, LEN_LABEL, 'F', '-', '0', t );
    printf ("debug  %7.7s\n", t);
-   ystrl4main (g_audit.COUNT_CODE , t , 0, 'c', '-', LEN_LABEL);
+   yconv_4main (NULL, g_audit.A_ncode , LEN_LABEL, 'F', '-', '0', t );
    printf ("code   %7.7s\n", t);
-   ystrl4main (g_audit.COUNT_SLOCL, t , 0, 'c', '-', LEN_LABEL);
+   yconv_4main (NULL, g_audit.A_nslocl, LEN_LABEL, 'F', '-', '0', t );
    printf ("slocl  %7.7s\n", t);
    /*---(complete)-----------------------*/
    DEBUG_PROG    yLOG_exit    (__FUNCTION__);
@@ -1011,7 +1016,8 @@ PROG__end               (void)
    DEBUG_PROG   yLOG_enter   (__FUNCTION__);
    /*---(wrap-up)------------------------*/
    PROJS_purge       ();
-   EXTERN_wrap      ();
+   EXTERN_wrap       ();
+   GRAPH_wrap        ();
    /*> poly_world_wrap   ();                                                          <*/
    /*---(remove global files)------------*/
    system ("rm -f htags.gcalls");

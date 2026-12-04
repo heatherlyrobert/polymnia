@@ -78,8 +78,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, working excellent, keep improving"
 #define     P_VERMINOR  "1.3-, another hard run at updates"
-#define     P_VERNUM    "1.3n"
-#define     P_VERTXT    "prime time for tags, 80 percent ready for everything"
+#define     P_VERNUM    "1.3o"
+#define     P_VERTXT    "moved all applicable ystr... to yconv... and it runs (NOT unit-tested)"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPLE "[grow a set] and build your wings on the way down (r. bradbury)"
@@ -304,16 +304,19 @@
 #include    <sys/stat.h>
 
 
-/*---(heatherly made)--------------------*/
-#include    <yURG.h>         /* CUSTOM  heatherly urgent processing           */
+/*---(heatherly core)--------------------*/
 #include    <yLOG.h>         /* CUSTOM  heatherly program logging             */
+#include    <yURG.h>         /* CUSTOM  heatherly urgent processing           */
 #include    <ySTR.h>         /* CUSTOM  heatherly string handling             */
+#include    <yCONV.h>        /* CUSTOM  heatherly human-accessable formats    */
 #include    <yENV.h>
+/*---(heatherly core)--------------------*/
 #include    <yAUDIT.h>
 #include    <ySCORE.h>
 #include    <yJOBS.h>             /* heatherly job execution and control      */
 #include    <ySORT.h>             /* heatherly sorting and searching          */
 #include    <yREGEX.h>       /* CUSTOM  heatherly regular expressions         */
+/*---(heatherly solo)--------------------*/
 #include    <yDLST_solo.h>   /* CUSTOM  heatherly regular expressions         */
 
 
@@ -327,8 +330,10 @@ typedef     struct      cAUDIT      tAUDIT;
 typedef     struct      cPROJ       tPROJ;
 typedef     struct      cFILE       tFILE;
 typedef     struct      cFUNC       tFUNC;
-typedef     struct      cYLIB       tYLIB;
-typedef     struct      cWORK       tWORK;
+/*> typedef     struct      cYLIB       tYLIB;                                        <*/
+/*> typedef     struct      cWORK       tWORK;                                        <*/
+
+typedef     struct      cGRAPH      tGRAPH;
 
 typedef     struct      cBTREE      tBTREE;
 typedef     struct      cELIB       tELIB;
@@ -469,35 +474,18 @@ typedef     struct      cEXTERN     tEXTERN;
 
 
 #define     MAX_COUNTS     15
-#define     COUNT_PROJS    counts [ 0]
-#define     COUNT_FILES    counts [ 1]
-#define     COUNT_FUNCS    counts [ 2]
-#define     COUNT_YLIBS    counts [ 3]
-#define     COUNT_LINES    counts [ 4]
-/*--- poly_debug__counts (), poly_units__classify () -----*/
-#define     COUNT_EMPTY    counts [ 5]
-/*--- poly_debug__counts (), poly_units__classify () -----*/
-#define     COUNT_DOCS     counts [ 6]
-/*--- poly_debug__counts (), poly_units__classify () -----*/
-#define     COUNT_DEBUG    counts [ 7]
 
-#define     COUNT_CODE     counts [ 8]
-#define     COUNT_SLOCL    counts [ 9]
-#define     COUNT_TEXT     counts [10]
-#define     COUNT_DATA     counts [11]
-#define     COUNT_BSS      counts [12]
 
 
 
 struct cAUDIT {
    char        name        [LEN_LABEL];
    char        vernum      [LEN_SHORT];
-   int         counts      [MAX_COUNTS];    /* line counts                    */
    /*---(counts)------------*/
    int         A_nproj;
    int         A_nfile;
    int         A_nfunc;
-   int         A_nylib;
+   int         A_ndivs;
    /*---(lines)-------------*/
    int         A_nlines;
    int         A_nempty;
@@ -505,6 +493,7 @@ struct cAUDIT {
    int         A_ndebug;
    int         A_ncode;
    int         A_nslocl;
+   int         A_ndata;
    /*---(done)--------------*/
 };
 extern      tAUDIT      g_audit;
@@ -562,12 +551,11 @@ struct cMY {
    FILE       *f_vars;                 /* global/file variables               */
    FILE       *f_units;                /* function calls from unit tests      */
    FILE       *f_scrps;                /* reading unit tests                  */
-   /*---(new stats interface)-*/
-   int         counts      [MAX_COUNTS];    /* line counts                    */
    /*---(counts)------------*/
    int         g_nproj;
    int         g_nfile;
    int         g_nfunc;
+   int         g_ndivs;
    /*---(lines)-------------*/
    int         g_nlines;
    int         g_nempty;
@@ -683,12 +671,10 @@ struct cPROJ {
    char        j_manual      [LEN_LABEL];
    char        j_grade       [LEN_HUND];
    char        j_git;
-   /*---(new stats interface)-*/
-   int         j_funcs;
-   int         counts      [MAX_COUNTS];    /* line counts                    */
    /*---(counts)------------*/
-   int         j_nfile;
-   int         j_nfunc;
+   int         j_nfile;                     /* source, header, and unit files */
+   int         j_nfunc;                     /* true executable functions      */
+   int         j_ndivs;                     /* functions used as dividers     */
    /*---(lines)-------------*/
    int         j_nlines;
    int         j_nempty;
@@ -720,23 +706,6 @@ struct cPROJ {
    /*---(done)--------------*/
 };
 
-#define     COUNT_PROJS    counts [ 0]
-#define     COUNT_FILES    counts [ 1]
-#define     COUNT_FUNCS    counts [ 2]
-#define     COUNT_YLIBS    counts [ 3]
-#define     COUNT_LINES    counts [ 4]
-/*--- poly_debug__counts (), poly_units__classify () -----*/
-#define     COUNT_EMPTY    counts [ 5]
-/*--- poly_debug__counts (), poly_units__classify () -----*/
-#define     COUNT_DOCS     counts [ 6]
-/*--- poly_debug__counts (), poly_units__classify () -----*/
-#define     COUNT_DEBUG    counts [ 7]
-
-#define     COUNT_CODE     counts [ 8]
-#define     COUNT_SLOCL    counts [ 9]
-#define     COUNT_TEXT     counts [10]
-#define     COUNT_DATA     counts [11]
-#define     COUNT_BSS      counts [12]
 
 
 /*
@@ -763,10 +732,9 @@ struct cFILE {
    char        i_importance  [LEN_LABEL];
    char        i_complexity  [LEN_LABEL];
    char        i_grade       [LEN_HUND];
-   /*---(new stats interface)-*/
-   int         counts      [MAX_COUNTS];    /* line counts                    */
    /*---(counts)------------*/
-   int         i_nfunc;
+   int         i_nfunc;                     /* true executable functions      */
+   int         i_ndivs;                     /* functions used as dividers     */
    /*---(lines)-------------*/
    int         i_nlines;
    int         i_nempty;
@@ -804,95 +772,6 @@ struct cFILE {
 };
 
 
-#define     MAX_STATS     100
-#define     MAX_CATS      100
-
-/*---(overall)------------------------*/
-#define     STATS_SINGLE   stats [ 0]
-/*---(group one.a)--------------------*/
-#define     STATS_SCOPE    stats [ 1]
-#define     STATS_RTYPE    stats [ 2]
-#define     STATS_PROTO    stats [ 6]
-/*---(group one.a)--------------------*/
-#define     STATS_PAUDIT   stats [60]
-#define     STATS_PARAMS   stats [ 3]
-#define     STATS_PNUM     stats [ 5]
-#define     STATS_PTWO     stats [ 4]
-#define     STATS_PIN      stats [61]
-#define     STATS_POUT     stats [62]
-#define     STATS_PBOTH    stats [63]
-#define     STATS_PCHG     stats [72]
-#define     STATS_PNUM     stats [64]
-#define     STATS_PMULTI   stats [65]
-#define     STATS_PFUNC    stats [66]
-#define     STATS_PSTRUCT  stats [71]
-/*---(group one.b)--------------------*/
-#define     STATS_TOTAL    stats [ 7]
-#define     STATS_DEBUG    stats [ 8]
-#define     STATS_SLOCL    stats [ 9]
-/*---(group one.c)--------------------*/
-#define     STATS_LVARS    stats [10]
-#define     STATS_FVARS    stats [11]
-#define     STATS_GVARS    stats [12]
-/*---(group one.d)--------------------*/
-#define     STATS_CHOICE   stats [13]
-#define     STATS_RETURN   stats [14]
-#define     STATS_INDENT   stats [15]
-#define     STATS_MEMORY   stats [16]
-/*---(group two.a)--------------------*/
-#define     STATS_ACALLS   stats [17]
-#define     STATS_LCALLS   stats [18]
-#define     STATS_GCALLS   stats [19]
-#define     STATS_ECALLS   stats [20]
-#define     STATS_RECURS   stats [21]
-/*---(group two.b)--------------------*/
-#define     STATS_FUNCS    stats [22]
-#define     STATS_DFUNCS   stats [23]
-#define     STATS_RFUNCS   stats [24]
-#define     STATS_LFUNCS   stats [25]
-#define     STATS_GFUNCS   stats [26]
-#define     STATS_CSTD     stats [27]
-#define     STATS_YLIB     stats [28]
-#define     STATS_VIKEYS   stats [67]
-#define     STATS_OFUNCS   stats [29]
-#define     STATS_MYSTRY   stats [30]
-/*---(group two.c)--------------------*/
-#define     STATS_READ     stats [31]
-#define     STATS_WRITE    stats [32]
-#define     STATS_SYSTEM   stats [33]
-/*---(group two.d)--------------------*/
-#define     STATS_NCURSE   stats [34]
-#define     STATS_OPENGL   stats [35]
-#define     STATS_WINDOW   stats [36]
-#define     STATS_MYX      stats [37]
-/*---(group three.a)------------------*/
-#define     STATS_DSTYLE   stats [38]
-#define     STATS_DMACRO   stats [39]
-#define     STATS_DMATCH   stats [40]
-/* duplicate of STATS_DEBUG */
-#define     STATS_DWARN    stats [42]
-/*---(group three.b)------------------*/
-#define     STATS_PUSE     stats [43]
-#define     STATS_FUSE     stats [44]
-#define     STATS_GUSE     stats [45]
-#define     STATS_MUSE     stats [46]
-#define     STATS_YUSE     stats [47]
-#define     STATS_OUSE     stats [48]
-/*---(group three.c)------------------*/
-#define     STATS_VMASK    stats [49]
-#define     STATS_MMASK    stats [50]
-#define     STATS_FMASK    stats [51]
-#define     STATS_LSTATIC  stats [52]
-/*---(group three.d)------------------*/
-#define     STATS_TUNIT    stats [53]
-#define     STATS_SUNIT    stats [54]
-#define     STATS_NUNIT    stats [55]
-#define     STATS_STEST    stats [56]
-/*---(new)----------------------------*/
-#define     STATS_RCE      stats [57]
-#define     STATS_LOOP     stats [58]
-
-
 
 /*345678901-12345678901-12345678901-12345678901-12345678901-12345678901-123456*/
 typedef     struct      cCTRL       tCTRL;
@@ -922,7 +801,7 @@ struct cSIBS {
 /*345678901-12345678901-12345678901-12345678901-12345678901-12345678901-123456*/
 struct      cFUNC {
    /*---(master)-------------------------*/
-   char        c_type;                        /* 'f' normal, '_' separator      */
+   char        c_type;                        /* '!' normal, '_' separator      */
    char        c_name        [LEN_TITLE];     /* c function name                */
    char        c_hint        [LEN_SHORT];     /* two-char navigation hint       */
    char        c_rlong       [LEN_LABEL];     /* actual return string           */
@@ -940,10 +819,6 @@ struct      cFUNC {
    char        c_score       [LEN_FULL];
    char        c_anatomy     [LEN_TERSE];     /* function type                  */
    char        c_match       [LEN_LABEL];     /* function type match sting      */
-   int         counts        [MAX_COUNTS];    /* line counts                    */
-   char        stats         [MAX_STATS];     /* statistics                     */
-   /*---(counts)------------*/
-   int         c_nylib;
    /*---(lines)-------------*/
    int         c_nlines;
    int         c_nempty;
@@ -955,11 +830,15 @@ struct      cFUNC {
    /*---(tags)--------------*/
    tFUNC      *c_prev;
    tFUNC      *c_next;
-   tWORK      *c_work;
-   /*---(extern)------------*/
-   tYLIB      *c_yhead;
-   tYLIB      *c_ytail;
-   int         c_ycount;
+   /*> tWORK      *c_work;                                                            <*/
+   /*---(providers)---------*/
+   int         c_npro;
+   tGRAPH     *c_phead;
+   tGRAPH     *c_ptail;
+   /*---(downstream)--------*/
+   int         c_nreq;
+   tGRAPH     *c_rhead;
+   tGRAPH     *c_rtail;
    /*---(btree)-------------*/
    tBTREE     *c_btree;
    /*---(done)--------------*/
@@ -969,11 +848,12 @@ struct      cFUNC {
 
 typedef     struct     cVARS      tVARS;
 struct cVARS {
-   /*---(defined)-----------*/
+   /*---(location)----------*/
    char        v_scope;                     /* g)lobal, f)ile, l)ocal         */
    tFILE      *v_file;                      /* file pointer                   */
    int         v_line;                      /* line in source file            */
    tFUNC      *v_func;                      /* containing function for locals */
+   /*---(master)------------*/
    char        v_type;                      /* (v)var, (d)macro, m)member     */
    char        v_struc     [LEN_TITLE];     /* structure, if applicable       */
    char        v_name      [LEN_TITLE];     /* variable name                  */
@@ -987,139 +867,26 @@ struct cVARS {
 };
 
 
-
 /*
- *  YLIB LEVEL
- *  -- all ylib data elements are prefixed with y_ with first letter
+ *  FLOW LEVEL
+ *  -- all flow data elements are prefixed with w_ with first letter
  *
  */
-struct cYLIB {
-   /*---(main)--------------*/
-   char        y_name       [LEN_TITLE];
-   int         y_line;
+struct cGRAPH {
    /*---(function)----------*/
-   tFUNC      *y_func;
-   tYLIB      *y_prev;
-   tYLIB      *y_next;
+   tFUNC      *w_provide;
+   int         w_pline;
+   tGRAPH     *w_pprev;
+   tGRAPH     *w_pnext;
    /*---(extern)------------*/
-   tEXTERN    *ylib;
-   tYLIB      *e_prev;
-   tYLIB      *e_next;
+   tFUNC      *w_require;
+   tGRAPH     *w_rprev;
+   tGRAPH     *w_rnext;
+   /*---(full list)---------*/
+   int         w_seq;
+   char        w_sort      [LEN_DESC];
+   tBTREE     *w_btree;
    /*---(done)--------------*/
-};
-extern   int g_nylib;
-
-
-typedef struct cWORLD tWORLD;
-struct cWORLD {
-   char        name        [LEN_LABEL];
-   char        home        [LEN_RECD];
-   tBTREE     *btree;
-};
-
-
-
-
-#define     MAX_TEMPS      100
-
-/*---(location)-----------------------*/
-#define     WORK_BEG       c_work->beg
-#define     WORK_END       c_work->end
-#define     WORK_LOCALS    c_work->locals
-/*---(group one.b)--------------------*/
-#define     WORK_PARAMS    c_work->temp  [ 0]
-#define     WORK_PIN       c_work->temp  [61]
-#define     WORK_POUT      c_work->temp  [62]
-#define     WORK_PBOTH     c_work->temp  [63]
-#define     WORK_PCHG      c_work->temp  [72]
-#define     WORK_PNUM      c_work->temp  [64]
-#define     WORK_PMULTI    c_work->temp  [65]
-#define     WORK_PFUNC     c_work->temp  [66]
-#define     WORK_PSTRUCT   c_work->temp  [71]
-/*---(group one.c)--------------------*/
-#define     WORK_LVARS     c_work->temp  [ 1]
-#define     WORK_FVARS     c_work->temp  [ 2]
-#define     WORK_GVARS     c_work->temp  [ 3]
-/*---(group one.d)--------------------*/
-#define     WORK_CHOICE    c_work->temp  [ 4]
-#define     WORK_RETURN    c_work->temp  [ 5]
-#define     WORK_INDENT    c_work->temp  [ 6]
-#define     WORK_MEMORY    c_work->temp  [ 7]
-/*---(group two.a)--------------------*/
-#define     WORK_ACALLS    c_work->temp  [ 8]
-#define     WORK_LCALLS    c_work->temp  [ 9]
-#define     WORK_GCALLS    c_work->temp  [10]
-#define     WORK_ECALLS    c_work->temp  [11]
-#define     WORK_RECURS    c_work->temp  [12]
-/*---(group two.b)--------------------*/
-#define     WORK_FUNCS     c_work->temp  [13]
-#define     WORK_DFUNCS    c_work->temp  [14]
-#define     WORK_RFUNCS    c_work->temp  [15]
-#define     WORK_LFUNCS    c_work->temp  [16]
-#define     WORK_GFUNCS    c_work->temp  [17]
-#define     WORK_CSTD      c_work->temp  [18]
-#define     WORK_YLIB      c_work->temp  [19]
-#define     WORK_VIKEYS    c_work->temp  [68]
-#define     WORK_OFUNCS    c_work->temp  [20]
-#define     WORK_MYSTRY    c_work->temp  [21]
-/*---(group two.c)--------------------*/
-#define     WORK_INPUT     c_work->temp  [22]
-#define     WORK_TREAD     c_work->temp  [23]
-#define     WORK_BREAD     c_work->temp  [24]
-#define     WORK_OUTPUT    c_work->temp  [25]
-#define     WORK_TWRITE    c_work->temp  [26]
-#define     WORK_BWRITE    c_work->temp  [27]
-#define     WORK_PROCS     c_work->temp  [28]
-#define     WORK_OPSYS     c_work->temp  [29]
-#define     WORK_FILESYS   c_work->temp  [30]
-/*---(group two.d)--------------------*/
-#define     WORK_NCURSE    c_work->temp  [31]
-#define     WORK_OPENGL    c_work->temp  [32]
-#define     WORK_WINDOW    c_work->temp  [33]
-#define     WORK_MYX       c_work->temp  [34]
-/*---(group three.a)------------------*/
-#define     WORK_DCOUNT    c_work->temp  [35]
-#define     WORK_DLONG     c_work->temp  [36]
-#define     WORK_DSHORT    c_work->temp  [37]
-#define     WORK_DENTER    c_work->temp  [38]
-#define     WORK_DEXIT     c_work->temp  [39]
-#define     WORK_DEXITR    c_work->temp  [67]
-#define     WORK_DFREE     c_work->temp  [40]
-/*---(group three.b)------------------*/
-#define     WORK_PUSE      c_work->temp  [41]
-#define     WORK_FUSE      c_work->temp  [42]
-#define     WORK_GUSE      c_work->temp  [43]
-#define     WORK_CUSE      c_work->temp  [44]
-#define     WORK_YUSE      c_work->temp  [45]
-#define     WORK_VUSE      c_work->temp  [69]
-#define     WORK_OUSE      c_work->temp  [46]
-#define     WORK_MUSE      c_work->temp  [70]
-/*---(group three.c)------------------*/
-#define     WORK_VMASK     c_work->temp  [47]
-#define     WORK_MMASK     c_work->temp  [48]
-#define     WORK_FMASK     c_work->temp  [49]
-#define     WORK_LSTATIC   c_work->temp  [50]
-/*---(group three.d)------------------*/
-#define     WORK_TSAVE     c_work->temp  [51]
-#define     WORK_TUNIT     c_work->temp  [52]
-#define     WORK_SSAVE     c_work->temp  [53]
-#define     WORK_SUNIT     c_work->temp  [54]
-#define     WORK_NUNIT     c_work->temp  [55]
-#define     WORK_STEST     c_work->temp  [56]
-/*---(new)----------------------------*/
-#define     WORK_RCE       c_work->temp  [57]
-#define     WORK_LOOP      c_work->temp  [58]
-#define     WORK_DEXTRA    c_work->temp  [60]
-
-
-
-struct cWORK {
-   /*---(positioning)--------------------*/
-   int         beg;
-   int         end;
-   int         temp        [MAX_TEMPS];
-   char        locals      [LEN_RECD];
-   /*---(done)------------------------*/
 };
 
 
@@ -1150,6 +917,7 @@ struct      cBTREE {
 #define     B_VARS      'v'
 #define     B_ALL       "TftpewlU"
 #define     B_TEMP      'Z'
+#define     B_GRAPH     'F'
 
 /*
  *  ELIB LEVEL
@@ -1164,36 +932,6 @@ struct      cELIB {
    int         count;
    tEXTERN    *head;
    tEXTERN    *tail;
-   /*---(btree)-------------*/
-   tBTREE     *btree;
-   /*---(done)--------------*/
-};
-
-
-/*
- *  EXTERN LEVEL
- *  -- all ylib data elements are prefixed with t_ with third letter
- *
- */
-/*----------+-----------+-----------+-----------+-----------+-----------+-----*/
-struct      cEXTERN_OLD {
-   /*---(information)-------*/
-   tELIB      *elib;
-   char        name        [LEN_TITLE];
-   int         line;
-   char        type;
-   char        cat;
-   char        sub;
-   int         count;
-   /*---(working)-----------*/
-   int         wuse;
-   /*---(elib)--------------*/
-   tEXTERN    *l_next;
-   tEXTERN    *l_prev;
-   /*---(ylib)--------------*/
-   int         y_count;
-   tYLIB      *y_head;
-   tYLIB      *y_tail;
    /*---(btree)-------------*/
    tBTREE     *btree;
    /*---(done)--------------*/
@@ -1415,12 +1153,6 @@ char        FUNCS__free             (tFUNC **b_old);
 char        FUNCS__wipe             (tFUNC *a_func);
 char*       FUNCS__memory           (tFUNC *a_func);
 char        FUNCS_rando             (tFUNC *a_func);
-/*········´ ´··············memory·´ ´·········································*/
-char        WORK__new               (tWORK **r_new);
-char        WORK_force              (tWORK **r_new);
-char        WORK__free              (tWORK **b_old);
-char        WORK__wipe              (tWORK *a_work);
-char*       WORK__memory            (tWORK *a_work);
 /*········´ ´·············hooking·´ ´·········································*/
 char        FUNCS__hook             (tFILE *a_file, tFUNC *a_func);
 char        FUNCS__unhook           (tFUNC *a_func);
@@ -1480,12 +1212,38 @@ char*       FUNCS__unit             (char *a_question, int i);
 /*===[[ polymnia_code.c ]]====================================================*/
 /*········´ ´··············counts·´ ´·········································*/
 char        CODE__function_header   (tFUNC *a_func, char *a_recd, char *a_prev);
-char        CODE_next_func          (tFILE *a_file, tFUNC **b_func);
 char        CODE__before            (tFILE *a_file, int a_line, tFUNC **b_func, char *a_curr, char *a_prev);
 char        CODE__current           (tFILE *a_file, int a_line, tFUNC *a_func, char a_curr [LEN_RECD]);
 char        CODE__after             (tFILE *a_file, int a_line, tFUNC *a_func, char *a_curr);
 char        CODE_from_file          (tPROJ *a_proj, tFILE *a_file, char a_ftype, char c_vars);
 char        CODE_gather             (tPROJ *a_proj, char c_vars);
+/*········´ ´················DONE·´ ´·········································*/
+
+
+
+/*===[[ polymnia_graph.c ]]===================================================*/
+/*········´ ´·············support·´ ´·········································*/
+char        GRAPH__wipe             (tGRAPH *a_flow);
+char*       GRAPH__memory           (tGRAPH *a_flow);
+char        GRAPH__rando            (tGRAPH *a_flow);
+/*········´ ´··············memory·´ ´·········································*/
+char        GRAPH__new              (tGRAPH **b_new);
+char        GRAPH_force             (tGRAPH **b_new);
+char        GRAPH__free             (tGRAPH **b_old);
+/*········´ ´·············hooking·´ ´·········································*/
+char        GRAPH__hook             (tGRAPH *a_flow, tFUNC *a_provides, tFUNC *a_requires);
+char        GRAPH__unhook           (tGRAPH *a_flow);
+/*········´ ´···············exist·´ ´·········································*/
+char        GRAPH_add               (tFUNC *a_provides, int a_line, tFUNC *a_requires, tGRAPH **r_flow);
+/*········´ ´·············program·´ ´·········································*/
+char        GRAPH_init              (void);
+char        GRAPH_complete          (void);
+char        GRAPH_wrap              (void);
+/*········´ ´··············report·´ ´·········································*/
+char*       GRAPH__entry_detail     (int a_seq, char a_provides [LEN_TITLE], int a_pcount, char a_phead [LEN_TITLE], char a_ptail [LEN_TITLE], char a_requires [LEN_TITLE], int a_rcount, char a_rhead [LEN_TITLE], char a_rtail [LEN_TITLE]);
+char*       GRAPH_entry             (tGRAPH *a_flow);
+/*········´ ´···········structure·´ ´·········································*/
+char        GRAPH_top               (void);
 /*········´ ´················DONE·´ ´·········································*/
 
 
@@ -1551,33 +1309,23 @@ char        EXTERN_by_cursor        (char  a_dir             , tEXTERN **a_ext, 
 char        EXTERN_by_tree          (uchar a_name [LEN_TITLE], tEXTERN **a_func, char d_entry [LEN_RECD]);
 /*········´ ´··············report·´ ´·········································*/
 char*       EXTERN_entry            (tEXTERN *a_extern);
-/*········´ ´·············collect·´ ´·········································*/
-char        EXTERN__cflow_generate  (tFILE *a_file, char r_output [LEN_PATH]);
-char        EXTERN__cflow_parse     (char a_curr [LEN_RECD], char r_funcname [LEN_TITLE], char *r_defn, char r_filename [LEN_TITLE], int *r_line);
-char        EXTERN__cflow_pointers  (tFILE *a_file, char a_funcname [LEN_TITLE], char a_filename [LEN_TITLE], int a_line, tFUNC **r_source, tFUNC **r_target, tEXTERN **r_extern);
-char        EXTERN__cflow_scope     (tFUNC *a_source, tFUNC *a_target, tEXTERN *a_extern);
-char        EXTERN__cflow_group     (tFUNC *a_source, char a_group);
-char        EXTERN__cflow_debug     (tFUNC *a_source, char a_cat, char a_sub);
-char        EXTERN__cflow_cstd      (tFUNC *a_source, char a_cat, char a_sub);
-char        EXTERN__cflow_biggies   (tFUNC *a_source, char a_cat, char a_sub);
-char        EXTERN__cflow_handler   (tFILE *a_file, char a_funcname [LEN_TITLE], char a_filename [LEN_TITLE], int a_line);
-char        EXTERN_cflow            (tFILE *a_file);
-/*········´ ´··············gather·´ ´·········································*/
-char        EXTERN_from_file        (tPROJ *a_proj, tFILE *a_file, char a_ftype);
-char        EXTERN_gather           (tPROJ *a_proj);
-/*········´ ´············classify·´ ´·········································*/
-/*> char        EXTERN__mark             (tEXTERN *a_curr, char a_header [LEN_LABEL], char a_name [LEN_TITLE]);   <*/
-/*> char        poly_extern__pointers   (char *a_func, char *a_file, int a_line, tFUNC **r_src, tFUNC **r_dst, tEXTERN **r_ext);   <*/
-/*> char        poly_extern__scope      (cchar a_recurse, cchar a_local, cchar a_global, int *r_funcs, int *r_recurse, int *r_calls, int *r_lfunc, int *r_lcall, int *r_gfunc, int *r_gcall);   <*/
-/*> char        poly_extern__debug      (cchar a_cat, cchar a_sub, int *r_ecount, int *r_dfuncs, int *r_dlong, int *r_dshort, int *r_denter, int *r_dexitr, int *r_dexit);   <*/
-/*> char        poly_extern__cstd       (cchar a_cat, cchar a_sub, int *r_ecount, int *r_cstd, int *r_in, int *r_tin, int *r_bin, int *r_out, int *r_tout, int *r_bout, int *r_mem, int *r_proc, int *r_file, int *r_ops);   <*/
-/*> char        poly_extern__outside    (cchar a_cat, cchar a_sub, int *r_ecount, int *r_ofunc, int *r_ncurse, int *r_opengl, int *r_window, int *r_myx, int *r_ylib, int *r_vikey);   <*/
-/*> char        poly_extern__tally      (tFUNC *a_src, tFUNC *a_dst, tEXTERN *a_ext, int a_line);   <*/
-/*> char        poly_extern_review      (void);                                       <*/
-/*········´ ´············UNITTEST·´ ´·········································*/
-/*> char*       poly_extern__unit       (char *a_question, int n);                    <*/
 /*········´ ´················DONE·´ ´·········································*/
 
+
+
+/*===[[ polymnia_cflow.c ]]===================================================*/
+/*········´ ´·············collect·´ ´·········································*/
+char        CFLOW__generate         (tFILE *a_file, char r_output [LEN_PATH]);
+char        CFLOW__parse            (char a_curr [LEN_RECD], char r_funcname [LEN_TITLE], char *r_defn, char r_filename [LEN_TITLE], int *r_line);
+char        CFLOW__pointers         (tFILE *a_file, char a_funcname [LEN_TITLE], char a_filename [LEN_TITLE], int a_line, tFUNC **r_source, tFUNC **r_target, tEXTERN **r_extern);
+char        CFLOW__scope            (tFUNC *a_source, tFUNC *a_target, tEXTERN *a_extern);
+char        CFLOW__group            (tFUNC *a_source, char a_group);
+char        CFLOW__debug            (tFUNC *a_source, char a_cat, char a_sub);
+char        CFLOW__cstd             (tFUNC *a_source, char a_cat, char a_sub);
+char        CFLOW__biggies          (tFUNC *a_source, char a_cat, char a_sub);
+/*········´ ´··············gather·´ ´·········································*/
+char        CFLOW_from_file         (tPROJ *a_proj, tFILE *a_file, char a_ftype);
+char        CFLOW_gather            (tPROJ *a_proj, char c_graph);
 
 
 
@@ -1649,76 +1397,6 @@ char        poly_vars__unit_set     (tFUNC *a_func, char *a_extern, char *a_inte
 
 
 
-char        poly_tags_inventory     (tFILE *a_file);
-char*       poly_tags__unit         (char *a_question, int n);
-
-
-
-/*> char        poly_cats_counts_clear  (int  a_counts [MAX_COUNTS]);                 <*/
-/*> char*       poly_cats_counts_DEBUG  (int  a_counts [MAX_COUNTS]);                 <*/
-/*> char        poly_cats_stats_clear   (char a_stats  [MAX_STATS]);                  <*/
-/*> char*       poly_cats_stats_DEBUG   (char a_stats  [MAX_STATS]);                  <*/
-/*> char        poly_cats_flag          (char a_label [LEN_TERSE], int a_src, char *r_dst, char a_zero);   <*/
-/*> char        poly_cats_exists        (char a_label [LEN_TERSE], int a_src, char *r_dst, char a_zero);   <*/
-/*> char        poly_cats_exact         (char a_label [LEN_TERSE], int a_src, char *r_dst, char a_zero);   <*/
-/*> char        poly_cats_scaled        (char a_label [LEN_TERSE], int a_src, char *r_dst, char a_zero);   <*/
-/*> char        poly_cats_logic         (tFUNC *a_tag, char a_type);                  <*/
-/*---(complexity)-----------*/
-/*> char        poly_cats__group_1a     (tFUNC *a_func, char a_style, char a_scope, char a_rc, char a_proto, char r_out [LEN_LABEL]);   <*/
-/*> char        poly_cats__group_1bcd   (tFUNC *a_func, char a_style, char a_paudit, int a_nparam, int a_pin, int a_pout, int a_pboth, int a_pchg, int a_pnum, int a_pmulti, int a_pfunc, int a_pstruct, char r_out [LEN_LABEL]);   <*/
-/*> char        poly_cats__group_1e     (tFUNC *a_func, char a_style, int a_lines, int a_debug, int a_slocl, char r_out [LEN_LABEL]);   <*/
-/*> char        poly_cats__group_1f     (tFUNC *a_func, char a_style, int a_local, int a_file, int a_global, char r_out [LEN_LABEL]);   <*/
-/*> char        poly_cats__group_1gh    (tFUNC *a_func, char a_style, int a_indent, int a_loop, int a_choice, int a_return, int a_error, int a_memory, char r_out [LEN_LABEL]);   <*/
-/*> char        poly_cats__complexity   (tFUNC *a_func, char a_style, char a_update, char *r_out);   <*/
-/*---(integration)----------*/
-/*> char        poly_cats__group_2ab    (tFUNC *a_func, char a_style, int a_local, int a_global, int a_extern, int a_recurse, char r_out [LEN_LABEL]);   <*/
-/*> char        poly_cats__group_2cd    (tFUNC *a_func, char a_style, int a_funcs, int a_dfuncs, int a_lfuncs, int a_gfuncs, int a_cfuncs, int a_yfuncs, int a_vfuncs, int a_ofuncs, int a_mfuncs, char r_out [LEN_LABEL]);   <*/
-/*> char        poly_cats__group_2e     (tFUNC *a_func, char a_style, int a_input, int a_tinput, int a_binput, int a_output, int a_toutput, int a_boutput, int a_procs, int a_opsys, int a_filesys, char r_out [LEN_LABEL]);   <*/
-/*> char        poly_cats__group_2f     (tFUNC *a_func, char a_style, int a_ncurse, int a_opengl, int a_window, int a_myx, char r_out [LEN_LABEL]);   <*/
-/*> char        poly_cats__integration  (tFUNC *a_func, char a_style, char a_update, char *r_out);   <*/
-/*---(watch-points)---------*/
-/*> char        poly_cats__group_3a     (tFUNC *a_func, char a_style, int a_lines, int a_dcount, int a_dlong, int a_dshort, char a_macro, int a_dfree, int a_denter, int a_dexit, int a_dexitr, int a_return, int a_rce, int a_ffuncs, int a_gfuncs, int a_yfuncs, int a_dextra, char r_out [LEN_LABEL]);   <*/
-/*> char        poly_cats__group_3b     (tFUNC *a_func, char a_style, int a_puse, int a_fuse, int a_guse, int a_cuse, int a_yuse, int a_vuse, int a_ouse, char r_out [LEN_LABEL]);   <*/
-/*> char        poly_cats__group_3c     (tFUNC *a_func, char a_style, int a_vmask, int a_mmask, int a_fmask, int a_static, char r_out [LEN_LABEL]);   <*/
-/*> char        poly_cats__group_3d     (tFUNC *a_func, char a_style, int a_tunit, int a_sunit, int a_nunit, int a_stest, char r_out [LEN_LABEL]);   <*/
-/*> char        poly_cats__watchpoints  (tFUNC *a_func, char a_style, char a_update, char *r_out);   <*/
-/*---(other)----------------*/
-char        poly_cats__anatomy      (char a_name [LEN_TITLE], char a_rtype, char a_fvars, char a_gvars, char a_fcalls, char a_gcalls, char a_graph, char a_read, char a_write, char a_memory, char r_anatomy [LEN_TERSE], char r_match [LEN_LABEL]);
-char        poly_cats_anatomy       (tFUNC *a_func);
-/*> char        poly_cats_function      (tFUNC *a_func);                              <*/
-char*       poly_cats_header        (int n, char *a_title, int a_curr, int a_total);
-/*> char*       poly_cats_database      (tFUNC *a_func);                              <*/
-/*> char*       poly_cats_comment       (tFUNC *a_func);                              <*/
-/*> char*       poly_cats_full          (tFUNC *a_func, char *a_out);                 <*/
-/*> char        poly_cats_func          (tFUNC *a_func);                              <*/
-/*> char        poly_cats_by_index      (tFUNC *a_func, char n, char *a_grp, char *a_sub, char *a_name, char *a_desc, char *a_set);   <*/
-/*---(unittest)-------------*/
-/*> char*       poly_cats__unit         (char *a_question, int n);                    <*/
-/*---(done)-----------------*/
-
-
-
-
-/*> char        poly_btree_init         (char a_btree);                               <*/
-/*> char        poly_btree_hook         (char a_btree, void *a_data, char *a_sort, tBTREE **a_link);   <*/
-/*> char        poly_btree_unhook       (tBTREE **a_link);                            <*/
-/*> char        poly_btree_purge        (char a_btree);                               <*/
-/*> int         poly_btree__depth       (int a_size);                                 <*/
-/*> int         poly_btree__span        (int a_levels);                               <*/
-/*> char        poly_btree_dgnome       (char a_btree);                               <*/
-/*> char        poly_btree_build        (char a_btree);                               <*/
-/*> char        poly_btree_prepare      (char a_btree);                               <*/
-char        poly_btree_prepare_all  (void);
-/*> char        poly_btree_purge_all    (void);                                       <*/
-/*> char        poly_btree_list         (char a_btree);                               <*/
-/*---(search)---------------*/
-/*> char        poly_btree_by_cursor    (char a_btree, char a_dir, void **r_data);    <*/
-/*> char        poly_btree_by_index     (char a_btree, int i, void **r_data);         <*/
-/*> char        poly_btree_by_name      (char a_btree, char *a_name, void **r_data);   <*/
-/*> int         poly_btree_count        (char a_btree);                               <*/
-char*       poly_btree__unit        (char a_btree, char *a_question, int i);
-
-
 
 char        poly_db_cli             (char *a_name, char a_loud);
 char        poly_db_init            (void);
@@ -1727,7 +1405,7 @@ char        poly_db__close          (void);
 char        poly_db_write           (void);
 char        poly_db_read            (void);
 char        DATA__unit_prefix       (char a_proj [LEN_LABEL], char a_ftype, char a_file [LEN_TITLE], char a_func [LEN_TITLE]);
-char        DATA__unit_format       (char a_proj [LEN_LABEL], char a_ftype, char a_file [LEN_TITLE], char a_func [LEN_TITLE], int a_projs, int a_files, int a_funcs, int a_lines, int a_empty, int a_docs, int a_debug, int a_code, int a_slocl, int a_data, int a_count, int a_fore, int a_back, char a_head [LEN_TITLE], char a_tail [LEN_TITLE], int a_proto, int a_defn, int a_beg, int a_def, int a_end);
+char        DATA__unit_format       (char a_proj [LEN_LABEL], char a_ftype, char a_file [LEN_TITLE], char a_func [LEN_TITLE], int a_projs, int a_files, int a_funcs, int a_divs, int a_lines, int a_empty, int a_docs, int a_debug, int a_code, int a_slocl, int a_data, int a_hcount, int a_hfore, int a_hback, char a_hhead [LEN_TITLE], char a_htail [LEN_TITLE], int a_proto, int a_defn, int a_beg, int a_def, int a_end, int a_rcount, int a_rfore, int a_rback, char a_rhead [LEN_TITLE], char a_rtail [LEN_TITLE], int a_pcount, int a_pfore, int a_pback, char a_phead [LEN_TITLE], char a_ptail [LEN_TITLE]);
 char*       TOTAL_entry             (void);
 char*       poly_db__unit           (char *a_question);
 
@@ -1739,119 +1417,16 @@ char        poly_rptg_dump          (void);
 char        poly_rptg_extern        (tEXTERN *a_extern);
 char        poly_rptg_dispatch      (void);
 
-/*> char        poly_action_whoami      (void);                                       <*/
-/*> char        poly_action_htags       (void);                                       <*/
-/*> char        poly_action_generate    (void);                                       <*/
-/*> char        poly_action_search      (void);                                       <*/
-/*> char        poly_action_update      (void);                                       <*/
-/*> char        poly_action_audit       (void);                                       <*/
-/*> char        poly_action_about       (void);                                       <*/
-/*> char        poly_action_remove      (void);                                       <*/
-/*> char        poly_action_extern      (void);                                       <*/
-/*> char        poly_action_libuse      (void);                                       <*/
-/*> char        poly_action_vars        (void);                                       <*/
-/*> char        poly_action_detail      (void);                                       <*/
-
-/*---(memory)---------------*/
-char        poly_ylib__new          (tYLIB **a_new);
-char        poly_ylib_force         (tYLIB **a_new);
-char        poly_ylib__free         (tYLIB **a_old);
-char        poly_ylib__wipe         (tYLIB *a_ylib);
-char*       poly_ylib__memory       (tYLIB *a_ylib);
-/*---(hooking)--------------*/
-char        poly_ylib__fhook        (tFUNC *a_func, tYLIB *a_ylib);
-char        poly_ylib__funhook      (tYLIB *a_ylib);
-char        poly_ylib__ehook        (tEXTERN *a_ext, tYLIB *a_ylib);
-char        poly_ylib__eunhook      (tYLIB *a_ylib);
-/*---(existance)------------*/
-char        poly_ylib_add           (tFUNC *a_tag, tEXTERN *a_extern, int a_line, tYLIB **a_ylib);
-char        poly_ylib_remove        (tYLIB **a_ylib);
-/*---(program)--------------*/
-char        poly_ylib_purge         (tFUNC *a_func, char a_update);
-/*---(search)---------------*/
-int         poly_ylib_count         (void);
-char        poly_ylib_by_name       (uchar a_name [LEN_TITLE], tYLIB **a_ylib);
-char        poly_ylib_by_index      (int   a_index           , tYLIB **a_ylib);
-char        poly_ylib_by_cursor     (char  a_dir             , tYLIB **a_ylib);
-char        poly_ylib_by_tree       (uchar a_name [LEN_TITLE], tYLIB **a_ylib);
-char        poly_ylib_by_func_index (tFUNC *a_func, int n, tYLIB **r_ylib);
-char        poly_ylib_use_by_index  (char *a_name, int n, tYLIB **r_ylib);
-/*---(unittest)-------------*/
-char*       poly_ylib__unit         (char *a_question, char *a_name);
-/*---(done)-----------------*/
-
-
-
-
-
-
-char        poly_tags__create       (tFILE *a_file);
-char        poly_tags__cleanup      (void);
-char        poly_tags__handler      (tFILE *a_file, char *a_recd);
-
-
-/*---(hooking)--------------*/
-/*> char        poly_shared_hook        (char *a_terse, char *a_name, void *a_here, void *a_parent, void *a_owner, void *a_head, void *a_tail, void *a_prev, void *a_tnext, int *a_count, int *a_counta, int *a_countb, int *a_countc);   <*/
-/*> char        poly_shared_unhook      (char *a_terse, char *a_name, void *a_here, void *a_owner, void *a_head, void *a_tail, void *a_prev, void *a_pnext, void *a_next, void *a_nprev, int *a_count, int *a_counta, int *a_countb, int *a_countc);   <*/
-/*---(other)----------------*/
-/*> char        poly_shared_verify      (char a_type, uchar *a_name);                 <*/
-char        poly_shared_open        (char a_type, char *a_focus);
-char        poly_shared_close       (char a_type);
-char        poly_shared_read        (char a_type, int *a_line, char *a_curr, char *a_prev);
-char        poly_shared_parse_tags  (cchar a_curr [LEN_RECD], char r_name [LEN_TITLE], char *r_type, int *r_line, char r_file [LEN_TITLE]);
-char        poly_shared_parse_flow  (char *a_curr, char *a_name, char *a_defn, int *a_line, char *a_file);
-char        poly_shared_parse_unit  (char *a_curr, char *a_verb, char *a_name);
-char*       poly_shared__unit       (char *a_question);
-
-
-
-
-
-
-/*---(cli)------------------*/
-/*> char        poly_world_cli          (char *a_name, char a_loud);                  <*/
-/*---(cleansing)------------*/
-/*> char        poly_world__wipe        (tWORLD *a_world);                            <*/
-/*> char*       poly_world__memory      (tWORLD *a_world);                            <*/
-/*---(memory)---------------*/
-/*> char        poly_world__new         (tWORLD **a_new);                             <*/
-/*> char        poly_world__free        (tWORLD **a_old);                             <*/
-/*---(existance)------------*/
-/*> char        poly_world__add         (char *a_name, char *a_home);                 <*/
-/*> char        poly_world__remove      (char *a_name);                               <*/
-/*---(searching)------------*/
-/*> int         poly_world__count       (void);                                       <*/
-/*> char        poly_world__by_name     (uchar *a_name, tWORLD **a_world);            <*/
-/*> char        poly_world__by_index    (int n, tWORLD **a_world);                    <*/
-/*> char        poly_world__by_cursor   (char a_dir, tWORLD **a_world);               <*/
-/*---(exim)-----------------*/
-/*> char        poly_world__export      (void);                                       <*/
-/*> char        poly_world__import      (void);                                       <*/
-/*---(register)-------------*/
-/*> char        poly_world__register    (void);                                       <*/
-/*> char        poly_world__unregister  (void);                                       <*/
-/*---(actions)--------------*/
-/*> char        poly_world_register     (void);                                       <*/
-/*> char        poly_world_unregister   (void);                                       <*/
-/*> char        poly_world_system       (void);                                       <*/
-/*---(program)--------------*/
-/*> char        poly_world_init         (void);                                       <*/
-/*> char        poly_world__purge       (void);                                       <*/
-/*> char        poly_world_wrap         (void);                                       <*/
 
 
 char        UNITS__empty            (char a_recd [LEN_RECD]);
 char        UNITS__empty_save       (tFILE *a_file, tFUNC *a_scrp);
 char*       UNITS__title            (tFILE *a_file, char a_type, char a_recd [LEN_RECD]);
 char        UNITS__major            (tFILE *a_file, int a_line, tFUNC **b_scrp, char a_recd [LEN_RECD]);
-
-
-char        UNITS__all              (tFILE *a_file, int a_line, tFUNC **b_func, char a_recd [LEN_RECD]);
-char        UNITS__scrp             (tFILE *a_file, int a_line, tFUNC **b_func, char a_recd [LEN_RECD]);
-char        UNITS__share            (tFILE *a_file, int a_line, tFUNC **b_func, char a_recd [LEN_RECD]);
+char        UNITS__docs             (tFILE *a_file, int a_line, tFUNC *a_func, char a_recd [LEN_RECD]);
 char        UNITS_current           (tFILE *a_file, int a_line, tFUNC **b_func, char a_recd [LEN_RECD]);
 
-char        poly_units_by_func      (void);
+/*> char        poly_units_by_func      (void);                                       <*/
 char        UNITS__scripts          (tFILE *a_file, int x_line, char *a_recd, tFUNC **a_func);
 char        UNITS__classify         (tFILE *a_file, tFUNC *a_func, int a_line, char *a_recd);
 /*> char        poly_units_inventory    (tFILE *a_file);                              <*/

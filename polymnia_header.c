@@ -1,4 +1,5 @@
-/*============================----beg-of-source---============================*/ #include  "polymnia.h"
+/*============================----beg-of-source---============================*/
+#include  "polymnia.h"
 
 
 
@@ -988,6 +989,7 @@ HEADER__from_file       (tPROJ *a_proj, tFILE *a_file, char a_ftype)
    char       *p           = NULL;
    char        x_full      [LEN_RECD]  = "";
    char        x_data      [LEN_RECD]  = "";
+   FILE       *f           = NULL;
    /*---(header)-------------------------*/
    DEBUG_INPT   yLOG_enter   (__FUNCTION__);
    /*---(defense)------------------------*/
@@ -1025,21 +1027,40 @@ HEADER__from_file       (tPROJ *a_proj, tFILE *a_file, char a_ftype)
    }
    /*---(open file)----------------------*/
    DEBUG_INPT   yLOG_info    ("i_name"    , a_file->i_name);
-   rc = poly_shared_open ('c', a_file->i_name);
-   DEBUG_INPT   yLOG_value   ("open"      , rc);
-   --rce;  if (rc < 0) {
+   rc = yENV_open ("", a_file->i_name, 'r', &f);
+   DEBUG_INPT   yLOG_value   ("open"       , rc);
+   DEBUG_INPT   yLOG_point   ("f"          , f);
+   --rce;  if (rc < 0 || f == NULL) {
       DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
       return  rce;
    }
+   /*> rc = poly_shared_open ('c', a_file->i_name);                                   <* 
+    *> DEBUG_INPT   yLOG_value   ("open"      , rc);                                  <* 
+    *> --rce;  if (rc < 0) {                                                          <* 
+    *>    DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+    *>    return  rce;                                                                <* 
+    *> }                                                                              <*/
    /*---(walk)---------------------------*/
    --rce;  while (rc >= 0) {
       /*---(read)------------------------*/
-      rc = poly_shared_read ('c', &x_line, x_curr, x_prev);
-      DEBUG_INPT   yLOG_value   ("read"      , rc);
-      if (rc < 0)  {
-         DEBUG_INPT   yLOG_note    ("reading of line failed or eof");
+      rc = yENV_read (f, '-', 'y', '-', '-', &x_line, NULL, x_curr, x_prev, NULL);
+      DEBUG_INPT   yLOG_value   ("read"       , rc);
+      if (rc < 0) {
+         rc = yENV_close (&f);
+         DEBUG_INPT   yLOG_value   ("close"      , rc);
+         DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
+         return  rce;
+      }
+      if (rc == RC_DONE) {
+         DEBUG_INPT   yLOG_note    ("hit end-of-file");
          break;
       }
+      /*> rc = poly_shared_read ('c', &x_line, x_curr, x_prev);                       <* 
+       *> DEBUG_INPT   yLOG_value   ("read"      , rc);                               <* 
+       *> if (rc < 0)  {                                                              <* 
+       *>    DEBUG_INPT   yLOG_note    ("reading of line failed or eof");             <* 
+       *>    break;                                                                   <* 
+       *> }                                                                           <*/
       DEBUG_INPT   yLOG_value   ("x_line"    , x_line);
       /*---(check multi-line)------------*/
       x_bef = x_suf = ' ';
@@ -1073,9 +1094,10 @@ HEADER__from_file       (tPROJ *a_proj, tFILE *a_file, char a_ftype)
       /*---(done)------------------------*/
    }
    /*---(close)--------------------------*/
-   rc = poly_shared_close ('c');
-   DEBUG_INPT   yLOG_value   ("close"     , rc);
-   --rce;  if (rc < 0) {
+   rc = yENV_close (&f);
+   DEBUG_INPT   yLOG_value   ("close"      , rc);
+   DEBUG_INPT   yLOG_point   ("f"          , f);
+   --rce;  if (rc < 0 || f != NULL) {
       DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
       return  rce;
    }

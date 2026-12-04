@@ -169,20 +169,19 @@ poly_db__open           (char a_mode, int *a_nproj, int *a_nfile, int *a_nfunc, 
       DEBUG_FILE   yLOG_info    ("name"      , g_audit.name);
       fread  (&(g_audit.vernum), LEN_SHORT, 1, my.f_db);
       DEBUG_FILE   yLOG_info    ("vernum"    , g_audit.vernum);
-      poly_db__read_head  ("projs", &(g_audit.COUNT_PROJS));
-      if (a_nproj != NULL)  *a_nproj = g_audit.COUNT_PROJS;
-      poly_db__read_head  ("files", &(g_audit.COUNT_FILES));
-      if (a_nfile != NULL)  *a_nfile = g_audit.COUNT_FILES;
-      poly_db__read_head  ("funcs", &(g_audit.COUNT_FUNCS));
-      if (a_nfunc != NULL)  *a_nfunc = g_audit.COUNT_FUNCS;
-      poly_db__read_head  ("ylibs", &(g_audit.COUNT_YLIBS));
-      if (a_nylib != NULL)  *a_nylib = g_audit.COUNT_YLIBS;
-      poly_db__read_head  ("lines", &(g_audit.COUNT_LINES));
-      poly_db__read_head  ("empty", &(g_audit.COUNT_EMPTY));
-      poly_db__read_head  ("docs" , &(g_audit.COUNT_DOCS));
-      poly_db__read_head  ("debug", &(g_audit.COUNT_DEBUG));
-      poly_db__read_head  ("code" , &(g_audit.COUNT_CODE));
-      poly_db__read_head  ("slocl", &(g_audit.COUNT_SLOCL));
+      poly_db__read_head  ("projs", &(g_audit.A_nproj));
+      if (a_nproj != NULL)  *a_nproj = g_audit.A_nproj;
+      poly_db__read_head  ("files", &(g_audit.A_nfile));
+      if (a_nfile != NULL)  *a_nfile = g_audit.A_nfile;
+      poly_db__read_head  ("funcs", &(g_audit.A_nfunc));
+      if (a_nfunc != NULL)  *a_nfunc = g_audit.A_nfunc;
+      poly_db__read_head  ("lines", &(g_audit.A_nlines));
+      poly_db__read_head  ("empty", &(g_audit.A_nempty));
+      poly_db__read_head  ("docs" , &(g_audit.A_ndocs));
+      poly_db__read_head  ("debug", &(g_audit.A_ndebug));
+      poly_db__read_head  ("code" , &(g_audit.A_ncode));
+      poly_db__read_head  ("slocl", &(g_audit.A_nslocl));
+      poly_db__read_head  ("data" , &(g_audit.A_ndata));
       break;
    case 'w' :
       for (n = 0; n < LEN_LABEL; n++)  t [n] = ' ';
@@ -193,16 +192,17 @@ poly_db__open           (char a_mode, int *a_nproj, int *a_nfile, int *a_nfunc, 
       ystrlcpy (t, P_VERNUM  , LEN_SHORT);
       fwrite (t, LEN_SHORT, 1, my.f_db);
       DEBUG_FILE   yLOG_info    ("vernum"    , t);
-      poly_db__write_head ("projs", my.COUNT_PROJS);
-      poly_db__write_head ("files", my.COUNT_FILES);
-      poly_db__write_head ("funcs", my.COUNT_FUNCS);
-      poly_db__write_head ("ylibs", my.COUNT_YLIBS);
-      poly_db__write_head ("lines", my.COUNT_LINES);
-      poly_db__write_head ("empty", my.COUNT_EMPTY);
-      poly_db__write_head ("docs" , my.COUNT_DOCS);
-      poly_db__write_head ("debug", my.COUNT_DEBUG);
-      poly_db__write_head ("code" , my.COUNT_CODE);
-      poly_db__write_head ("slocl", my.COUNT_SLOCL);
+      poly_db__write_head ("projs", my.g_nproj);
+      poly_db__write_head ("files", my.g_nfile);
+      poly_db__write_head ("funcs", my.g_nfunc);
+      poly_db__write_head ("divs" , my.g_ndivs);
+      poly_db__write_head ("lines", my.g_nlines);
+      poly_db__write_head ("empty", my.g_nempty);
+      poly_db__write_head ("docs" , my.g_ndocs);
+      poly_db__write_head ("debug", my.g_ndebug);
+      poly_db__write_head ("code" , my.g_ncode);
+      poly_db__write_head ("slocl", my.g_nslocl);
+      poly_db__write_head ("data" , my.g_ndata);
       break;
    }
    DEBUG_FILE   yLOG_value   ("n"         , n);
@@ -239,30 +239,30 @@ poly_db__close          (void)
 /*====================------------------------------------====================*/
 static void  o___WRITING_________o () { return; }
 
-char         /*===[[ write binary file ]]=================[ ------ [ ------ ]=*/
-poly_db__write_ylib     (tFUNC *a_func)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   tYLIB      *x_ylib      = NULL;
-   /*---(header)-------------------------*/
-   DEBUG_OUTP   yLOG_enter   (__FUNCTION__);
-   /*---(prepare)------------------------*/
-   x_ylib = a_func->c_yhead;
-   DEBUG_OUTP   yLOG_point   ("x_ylib"     , x_ylib);
-   /*---(walk projects)------------------*/
-   while (x_ylib != NULL) {
-      /*---(write)-----------------------*/
-      DEBUG_OUTP   yLOG_info    ("func"      , x_ylib->y_name);
-      fwrite (x_ylib  , sizeof (tYLIB), 1, my.f_db);
-      /*---(next)------------------------*/
-      x_ylib = x_ylib->y_next;
-      DEBUG_OUTP   yLOG_point   ("x_ylib"     , x_ylib);
-   }
-   /*---(complete)-----------------------*/
-   DEBUG_OUTP   yLOG_exit    (__FUNCTION__);
-   return 0;
-}
+/*> char         /+===[[ write binary file ]]=================[ ------ [ ------ ]=+/            <* 
+ *> poly_db__write_ylib     (tFUNC *a_func)                                                     <* 
+ *> {                                                                                           <* 
+ *>    /+> /+---(locals)-----------+-----+-----+-+/                                       <*    <* 
+ *>     *> char        rce         =  -10;                                                <*    <* 
+ *>     *> tYLIB      *x_ylib      = NULL;                                                <*    <* 
+ *>     *> /+---(header)-------------------------+/                                       <*    <* 
+ *>     *> DEBUG_OUTP   yLOG_enter   (__FUNCTION__);                                      <*    <* 
+ *>     *> /+---(prepare)------------------------+/                                       <*    <* 
+ *>     *> x_ylib = a_func->c_yhead;                                                      <*    <* 
+ *>     *> DEBUG_OUTP   yLOG_point   ("x_ylib"     , x_ylib);                             <*    <* 
+ *>     *> /+---(walk projects)------------------+/                                       <*    <* 
+ *>     *> while (x_ylib != NULL) {                                                       <*    <* 
+ *>     *>    /+---(write)-----------------------+/                                       <*    <* 
+ *>     *>    DEBUG_OUTP   yLOG_info    ("func"      , x_ylib->y_name);                   <*    <* 
+ *>     *>    fwrite (x_ylib  , sizeof (tYLIB), 1, my.f_db);                              <*    <* 
+ *>     *>    /+---(next)------------------------+/                                       <*    <* 
+ *>     *>    x_ylib = x_ylib->y_next;                                                    <*    <* 
+ *>     *>    DEBUG_OUTP   yLOG_point   ("x_ylib"     , x_ylib);                          <*    <* 
+ *>     *> }                                                                              <*    <* 
+ *>     *> /+---(complete)-----------------------+/                                       <*    <* 
+ *>     *> DEBUG_OUTP   yLOG_exit    (__FUNCTION__);                                      <*    <* 
+ *>     *> return 0;                                                                      <+/   <* 
+ *> }                                                                                           <*/
 
 char         /*===[[ write binary file ]]=================[ ------ [ ------ ]=*/
 poly_db__write_func     (tFILE *x_file)
@@ -282,11 +282,11 @@ poly_db__write_func     (tFILE *x_file)
       DEBUG_OUTP   yLOG_info    ("tag"       , x_func->c_name);
       fwrite (x_func  , sizeof (tFUNC), 1, my.f_db);
       /*---(dive)------------------------*/
-      rc = poly_db__write_ylib (x_func);
-      if (rc < 0) {
-         DEBUG_OUTP   yLOG_exitr   (__FUNCTION__, rc);
-         return rc;
-      }
+      /*> rc = poly_db__write_ylib (x_func);                                          <* 
+       *> if (rc < 0) {                                                               <* 
+       *>    DEBUG_OUTP   yLOG_exitr   (__FUNCTION__, rc);                            <* 
+       *>    return rc;                                                               <* 
+       *> }                                                                           <*/
       /*---(next)------------------------*/
       x_func = x_func->c_next;
       DEBUG_OUTP   yLOG_point   ("x_func"    , x_func);
@@ -374,7 +374,7 @@ poly_db_write         (void)
       return rce;
    }
    /*---(summary)------------------------*/
-   yURG_msg ('-', "actual %4dp  %4df  %4df  %4dy     %4dl  %4de  %4dd  %4dd  %4dc  %4ds", my.COUNT_PROJS, my.COUNT_FILES, my.COUNT_FUNCS, my.COUNT_YLIBS, my.COUNT_LINES, my.COUNT_EMPTY, my.COUNT_DOCS , my.COUNT_DEBUG, my.COUNT_CODE , my.COUNT_SLOCL);
+   yURG_msg ('-', "actual %4dp  %4df  %4df  %4dy     %4dl  %4de  %4dd  %4dd  %4dc  %4ds", my.g_nproj, my.g_nfile, my.g_nfunc, 0, my.g_nlines, my.g_nempty, my.g_ndocs , my.g_ndebug, my.g_ncode , my.g_nslocl);
    yURG_msg ('-', "success, current database saved correctly");
    yURG_msg (' ', "");
    /*---(complete)-----------------------*/
@@ -389,62 +389,62 @@ poly_db_write         (void)
 /*====================------------------------------------====================*/
 static void  o___READING_________o () { return; }
 
-char         /*===[[ write binary file ]]=================[ ------ [ ------ ]=*/
-poly_db__read_ylib      (tFUNC *a_func, int n)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   char        rc          =    0;
-   int         i           =    0;
-   tYLIB      *x_new       = NULL;
-   tEXTERN    *x_ext       = NULL;
-   /*---(header)-------------------------*/
-   DEBUG_INPT   yLOG_enter   (__FUNCTION__);
-   /*---(walk projects)------------------*/
-   DEBUG_INPT   yLOG_value   ("n"         , n);
-   for (i = 0; i < n; ++i) {
-      /*---(allocate)-----------------------*/
-      poly_ylib_force (&x_new);
-      DEBUG_INPT   yLOG_point   ("x_ylib"    , x_new);
-      --rce;  if (x_new == NULL) {
-         DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
-      }
-      /*---(read)---------------------------*/
-      fread  (x_new, sizeof (tYLIB), 1, my.f_db);
-      DEBUG_INPT   yLOG_info    ("ylib"      , x_new->y_name);
-      /*---(clear the pointers)-------------*/
-      x_new->y_func = NULL;
-      x_new->y_next = x_new->y_prev = NULL;
-      x_new->ylib   = NULL;
-      x_new->e_next = x_new->e_prev = NULL;
-      /*---(into function list)-------------*/
-      rc = poly_ylib__fhook (a_func, x_new);
-      DEBUG_DATA   yLOG_value   ("fhook"     , rc);
-      --rce;  if (rc < 0) {
-         DEBUG_DATA   yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
-      }
-      /*---(find extern)--------------------*/
-      EXTERN_by_name      (x_new->y_name, &x_ext, NULL);
-      DEBUG_INPT   yLOG_point   ("x_ext"     , x_ext);
-      --rce;  if (x_ext == NULL) {
-         DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
-      }
-      /*---(into extern list)---------------*/
-      rc = poly_ylib__ehook (x_ext, x_new);
-      DEBUG_DATA   yLOG_value   ("ehook"     , rc);
-      --rce;  if (rc < 0) {
-         DEBUG_DATA   yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
-      }
-      /*---(done)---------------------------*/
-   }
-   /*---(complete)-----------------------*/
-   DEBUG_INPT   yLOG_exit    (__FUNCTION__);
-   return 0;
-}
+/*> char         /+===[[ write binary file ]]=================[ ------ [ ------ ]=+/            <* 
+ *> poly_db__read_ylib      (tFUNC *a_func, int n)                                              <* 
+ *> {                                                                                           <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                                 <* 
+ *>    char        rce         =  -10;                                                          <* 
+ *>    char        rc          =    0;                                                          <* 
+ *>    int         i           =    0;                                                          <* 
+ *>    tYLIB      *x_new       = NULL;                                                          <* 
+ *>    tEXTERN    *x_ext       = NULL;                                                          <* 
+ *>    /+---(header)-------------------------+/                                                 <* 
+ *>    DEBUG_INPT   yLOG_enter   (__FUNCTION__);                                                <* 
+ *>    /+---(walk projects)------------------+/                                                 <* 
+ *>    DEBUG_INPT   yLOG_value   ("n"         , n);                                             <* 
+ *>    for (i = 0; i < n; ++i) {                                                                <* 
+ *>       /+---(allocate)-----------------------+/                                              <* 
+ *>       /+> poly_ylib_force (&x_new);                                                   <+/   <* 
+ *>       DEBUG_INPT   yLOG_point   ("x_ylib"    , x_new);                                      <* 
+ *>       --rce;  if (x_new == NULL) {                                                          <* 
+ *>          DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);                                     <* 
+ *>          return rce;                                                                        <* 
+ *>       }                                                                                     <* 
+ *>       /+---(read)---------------------------+/                                              <* 
+ *>       fread  (x_new, sizeof (tYLIB), 1, my.f_db);                                           <* 
+ *>       DEBUG_INPT   yLOG_info    ("ylib"      , x_new->y_name);                              <* 
+ *>       /+---(clear the pointers)-------------+/                                              <* 
+ *>       x_new->y_func = NULL;                                                                 <* 
+ *>       x_new->y_next = x_new->y_prev = NULL;                                                 <* 
+ *>       x_new->ylib   = NULL;                                                                 <* 
+ *>       x_new->e_next = x_new->e_prev = NULL;                                                 <* 
+ *>       /+---(into function list)-------------+/                                              <* 
+ *>       /+> rc = poly_ylib__fhook (a_func, x_new);                                      <+/   <* 
+ *>       DEBUG_DATA   yLOG_value   ("fhook"     , rc);                                         <* 
+ *>       --rce;  if (rc < 0) {                                                                 <* 
+ *>          DEBUG_DATA   yLOG_exitr   (__FUNCTION__, rce);                                     <* 
+ *>          return rce;                                                                        <* 
+ *>       }                                                                                     <* 
+ *>       /+---(find extern)--------------------+/                                              <* 
+ *>       EXTERN_by_name      (x_new->y_name, &x_ext, NULL);                                    <* 
+ *>       DEBUG_INPT   yLOG_point   ("x_ext"     , x_ext);                                      <* 
+ *>       --rce;  if (x_ext == NULL) {                                                          <* 
+ *>          DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);                                     <* 
+ *>          return rce;                                                                        <* 
+ *>       }                                                                                     <* 
+ *>       /+---(into extern list)---------------+/                                              <* 
+ *>       /+> rc = poly_ylib__ehook (x_ext, x_new);                                       <+/   <* 
+ *>       DEBUG_DATA   yLOG_value   ("ehook"     , rc);                                         <* 
+ *>       --rce;  if (rc < 0) {                                                                 <* 
+ *>          DEBUG_DATA   yLOG_exitr   (__FUNCTION__, rce);                                     <* 
+ *>          return rce;                                                                        <* 
+ *>       }                                                                                     <* 
+ *>       /+---(done)---------------------------+/                                              <* 
+ *>    }                                                                                        <* 
+ *>    /+---(complete)-----------------------+/                                                 <* 
+ *>    DEBUG_INPT   yLOG_exit    (__FUNCTION__);                                                <* 
+ *>    return 0;                                                                                <* 
+ *> }                                                                                           <*/
 
 char         /*===[[ write binary file ]]=================[ ------ [ ------ ]=*/
 poly_db__read_func      (tFILE *a_file, int n)
@@ -471,13 +471,9 @@ poly_db__read_func      (tFILE *a_file, int n)
       fread  (x_func, sizeof (tFUNC), 1, my.f_db);
       DEBUG_INPT   yLOG_info    ("func"      , x_func->c_name);
       /*---(clear the pointers)-------------*/
-      x_nylib         = x_func->c_ycount;
       x_func->c_file    = NULL;
       x_func->c_next    = x_func->c_prev    = NULL;
-      x_func->c_yhead  = x_func->c_ytail  = NULL;
-      x_func->c_ycount = 0;
-      x_func->COUNT_PROJS = x_func->COUNT_FILES = x_func->COUNT_FUNCS = x_func->COUNT_YLIBS = 0;
-      x_func->c_work    = NULL;
+      /*> x_func->c_work    = NULL;                                                   <*/
       x_func->c_btree   = NULL;
       /*---(add to project)-----------------*/
       rc = FUNCS__hook    (a_file, x_func);
@@ -494,12 +490,12 @@ poly_db__read_func      (tFILE *a_file, int n)
          return rce;
       }
       /*---(dive)---------------------------*/
-      rc = poly_db__read_ylib (x_func, x_nylib);
-      DEBUG_INPT   yLOG_value   ("ylibs"     , rc);
-      --rce;  if (rc < 0) {
-         DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-         return rce;
-      }
+      /*> rc = poly_db__read_ylib (x_func, x_nylib);                                  <* 
+       *> DEBUG_INPT   yLOG_value   ("ylibs"     , rc);                               <* 
+       *> --rce;  if (rc < 0) {                                                       <* 
+       *>    DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);                           <* 
+       *>    return rce;                                                              <* 
+       *> }                                                                           <*/
    }
    /*---(complete)-----------------------*/
    DEBUG_INPT   yLOG_exit    (__FUNCTION__);
@@ -533,12 +529,12 @@ poly_db__read_file      (tPROJ *a_proj, int n)
       DEBUG_INPT   yLOG_info    ("file"      , x_file->i_name);
       /*---(clear the pointers)-------------*/
       DEBUG_INPT   yLOG_note    ("overwrite with some defaults");
-      x_nfunc       = x_file->i_ccount;
-      x_file->i_proj  = NULL;
+      x_nfunc          = x_file->i_ccount;
+      x_file->i_proj   = NULL;
       x_file->i_chead  = x_file->i_ctail  = NULL;
-      x_file->i_next  = x_file->i_prev  = NULL;
-      x_file->i_ccount = x_file->COUNT_PROJS = x_file->COUNT_FILES = x_file->COUNT_FUNCS = x_file->COUNT_YLIBS = 0;
-      x_file->i_btree = NULL;
+      x_file->i_next   = x_file->i_prev   = NULL;
+      x_file->i_ccount = x_file->i_nfunc  = x_file->i_ndivs  = 0;
+      x_file->i_btree  = NULL;
       /*---(add to project)-----------------*/
       DEBUG_INPT   yLOG_note    ("prepare for hook");
       rc = FILES__hook    (a_proj, x_file);
@@ -570,20 +566,18 @@ poly_db__read_file      (tPROJ *a_proj, int n)
 char
 poly_db__read_zero      (void)
 {
-   my.COUNT_PROJS = my.COUNT_FILES = my.COUNT_FUNCS = my.COUNT_YLIBS = 0;
-   my.COUNT_LINES = my.COUNT_EMPTY = my.COUNT_DOCS  = my.COUNT_DEBUG = my.COUNT_CODE  = my.COUNT_SLOCL = 0;
-   my.COUNT_TEXT  = my.COUNT_DATA  = my.COUNT_BSS   = 0;
-   g_audit.COUNT_PROJS = g_audit.COUNT_FILES = g_audit.COUNT_FUNCS = g_audit.COUNT_YLIBS = 0;
-   g_audit.COUNT_LINES = g_audit.COUNT_EMPTY = g_audit.COUNT_DOCS  = g_audit.COUNT_DEBUG = g_audit.COUNT_CODE  = g_audit.COUNT_SLOCL = 0;
-   g_audit.COUNT_TEXT  = g_audit.COUNT_DATA  = g_audit.COUNT_BSS   = 0;
+   my.g_nproj       = my.g_nfile       = my.g_nfunc       = my.g_ndivs       = 0;
+   my.g_nlines      = my.g_nempty      = my.g_ndocs       = my.g_ndebug      = my.g_ncode       = my.g_nslocl      = 0;
+   g_audit.A_nproj  = g_audit.A_nfile  = g_audit.A_nfunc  = g_audit.A_ndivs  = 0;
+   g_audit.A_nlines = g_audit.A_nempty = g_audit.A_ndocs  = g_audit.A_ndebug = g_audit.A_ncode  = g_audit.A_nslocl = 0;
    return 0;
 }
 
 char
 poly_db__stats          (void)
 {
-   DEBUG_FILE   yLOG_complex ("my"        , "%4dp  %4df  %4df  %4dy     %4dl  %4de  %4dd  %4dd  %4dc  %4ds", my.COUNT_PROJS, my.COUNT_FILES, my.COUNT_FUNCS, my.COUNT_YLIBS, my.COUNT_LINES, my.COUNT_EMPTY, my.COUNT_DOCS , my.COUNT_DEBUG, my.COUNT_CODE , my.COUNT_SLOCL);
-   DEBUG_FILE   yLOG_complex ("g_audit"   , "%4dp  %4df  %4df  %4dy     %4dl  %4de  %4dd  %4dd  %4dc  %4ds", g_audit.COUNT_PROJS, g_audit.COUNT_FILES, g_audit.COUNT_FUNCS, g_audit.COUNT_YLIBS, g_audit.COUNT_LINES, g_audit.COUNT_EMPTY, g_audit.COUNT_DOCS , g_audit.COUNT_DEBUG, g_audit.COUNT_CODE , g_audit.COUNT_SLOCL);
+   DEBUG_FILE   yLOG_complex ("my"        , "%4dp  %4df  %4df      %4dl  %4de  %4dd  %4dd  %4dc  %4ds", my.g_nproj     , my.g_nfile     , my.g_nfunc     , my.g_nlines     , my.g_nempty     , my.g_ndocs      , my.g_ndebug     , my.g_ncode      , my.g_nslocl     );
+   DEBUG_FILE   yLOG_complex ("g_audit"   , "%4dp  %4df  %4df      %4dl  %4de  %4dd  %4dd  %4dc  %4ds", g_audit.A_nproj, g_audit.A_nfile, g_audit.A_nfunc, g_audit.A_nlines, g_audit.A_nempty, g_audit.A_ndocs , g_audit.A_ndebug, g_audit.A_ncode , g_audit.A_nslocl);
    return 0;
 }
 
@@ -592,52 +586,52 @@ poly_db__read_audit     (void)
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
-   --rce;  if (my.COUNT_PROJS != g_audit.COUNT_PROJS) {
+   --rce;  if (my.g_nproj != g_audit.A_nproj) {
       DEBUG_INPT   yLOG_note    ("project count does not match");
       yURG_msg ('F', "project count does not match");
       return rce;
    }
-   --rce;  if (my.COUNT_FILES != g_audit.COUNT_FILES) {
+   --rce;  if (my.g_nfile != g_audit.A_nfile) {
       DEBUG_INPT   yLOG_note    ("file count does not match");
       yURG_msg ('F', "file count does not match");
       return rce;
    }
-   --rce;  if (my.COUNT_FUNCS != g_audit.COUNT_FUNCS) {
+   --rce;  if (my.g_nfunc != g_audit.A_nfunc) {
       DEBUG_INPT   yLOG_note    ("function count does not match");
       yURG_msg ('F', "function count does not match");
       return rce;
    }
-   --rce;  if (my.COUNT_YLIBS != g_audit.COUNT_YLIBS) {
-      DEBUG_INPT   yLOG_note    ("ylib count does not match");
-      yURG_msg ('F', "ylib count does not match");
+   --rce;  if (my.g_ndivs != g_audit.A_ndivs) {
+      DEBUG_INPT   yLOG_note    ("divs count does not match");
+      yURG_msg ('F', "divs count does not match");
       return rce;
    }
-   --rce;  if (my.COUNT_LINES != g_audit.COUNT_LINES) {
+   --rce;  if (my.g_nlines != g_audit.A_nlines) {
       DEBUG_INPT   yLOG_note    ("source line count does not match");
       yURG_msg ('F', "source line count does not match");
       return rce;
    }
-   --rce;  if (my.COUNT_EMPTY != g_audit.COUNT_EMPTY) {
+   --rce;  if (my.g_nempty != g_audit.A_nempty) {
       DEBUG_INPT   yLOG_note    ("empty line count does not match");
       yURG_msg ('F', "empty line count does not match");
       return rce;
    }
-   --rce;  if (my.COUNT_DOCS  != g_audit.COUNT_DOCS ) {
+   --rce;  if (my.g_ndocs  != g_audit.A_ndocs ) {
       DEBUG_INPT   yLOG_note    ("documentation line count does not match");
       yURG_msg ('F', "documentation line count does not match");
       return rce;
    }
-   --rce;  if (my.COUNT_DEBUG != g_audit.COUNT_DEBUG) {
+   --rce;  if (my.g_ndebug != g_audit.A_ndebug) {
       DEBUG_INPT   yLOG_note    ("debug line count does not match");
       yURG_msg ('F', "debug line count does not match");
       return rce;
    }
-   --rce;  if (my.COUNT_CODE  != g_audit.COUNT_CODE ) {
+   --rce;  if (my.g_ncode  != g_audit.A_ncode ) {
       DEBUG_INPT   yLOG_note    ("code line count does not match");
       yURG_msg ('F', "code line count does not match");
       return rce;
    }
-   --rce;  if (my.COUNT_SLOCL != g_audit.COUNT_SLOCL) {
+   --rce;  if (my.g_nslocl != g_audit.A_nslocl) {
       DEBUG_INPT   yLOG_note    ("slocl line count does not match");
       yURG_msg ('F', "slocl line count does not match");
       return rce;
@@ -688,7 +682,7 @@ poly_db_read          (void)
       /*---(clear the pointers)-------------*/
       x_nfile = x_proj->j_icount;
       x_proj->j_ihead  = x_proj->j_itail  = NULL;
-      x_proj->j_icount = x_proj->COUNT_PROJS = x_proj->COUNT_FILES = x_proj->COUNT_FUNCS = x_proj->COUNT_YLIBS = 0;
+      x_proj->j_icount = x_proj->j_nfile = x_proj->j_nfunc = 0;
       x_proj->j_btree = NULL;
       /*---(into btree)---------------------*/
       rc = ySORT_hook (B_PROJ, x_proj, x_proj->j_name, &x_proj->j_btree);
@@ -698,7 +692,7 @@ poly_db_read          (void)
          return rce;
       }
       /*---(update count)-------------------*/
-      ++(my.COUNT_PROJS);
+      ++(my.g_nproj);
       /*---(dive)---------------------------*/
       rc = poly_db__read_file (x_proj, x_nfile);
       DEBUG_INPT   yLOG_value   ("read_file" , rc);
@@ -707,15 +701,12 @@ poly_db_read          (void)
          return rce;
       }
       /*---(update)-------------------------*/
-      my.COUNT_LINES += x_proj->COUNT_LINES;
-      my.COUNT_EMPTY += x_proj->COUNT_EMPTY;
-      my.COUNT_DOCS  += x_proj->COUNT_DOCS ;
-      my.COUNT_DEBUG += x_proj->COUNT_DEBUG;
-      my.COUNT_CODE  += x_proj->COUNT_CODE ;
-      my.COUNT_SLOCL += x_proj->COUNT_SLOCL;
-      my.COUNT_TEXT  += x_proj->COUNT_TEXT ;
-      my.COUNT_DATA  += x_proj->COUNT_DATA ;
-      my.COUNT_BSS   += x_proj->COUNT_BSS  ;
+      my.g_nlines += x_proj->j_nlines;
+      my.g_nempty += x_proj->j_nempty;
+      my.g_ndocs  += x_proj->j_ndocs ;
+      my.g_ndebug += x_proj->j_ndebug;
+      my.g_ncode  += x_proj->j_ncode ;
+      my.g_nslocl += x_proj->j_nslocl;
    }
    /*---(close)--------------------------*/
    rc = poly_db__close ();
@@ -726,17 +717,17 @@ poly_db_read          (void)
       return rce;
    }
    /*---(prepare btree)------------------*/
-   rc = poly_btree_prepare_all ();
-   DEBUG_INPT   yLOG_value   ("prepare"    , rc);
-   --rce;  if (n > 0 && rc < 0) {
-      yURG_err ('f', "btree preparations were not successful");
-      DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
+   /*> rc = poly_btree_prepare_all ();                                                <* 
+    *> DEBUG_INPT   yLOG_value   ("prepare"    , rc);                                 <* 
+    *> --rce;  if (n > 0 && rc < 0) {                                                 <* 
+    *>    yURG_err ('f', "btree preparations were not successful");                   <* 
+    *>    DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+    *>    return rce;                                                                 <* 
+    *> }                                                                              <*/
    /*---(statistics)---------------------*/
    poly_db__stats     ();
-   yURG_msg ('-', "audit  %4dp  %4df  %4df  %4dy     %4dl  %4de  %4dd  %4dd  %4dc  %4ds", g_audit.COUNT_PROJS, g_audit.COUNT_FILES, g_audit.COUNT_FUNCS, g_audit.COUNT_YLIBS, g_audit.COUNT_LINES, g_audit.COUNT_EMPTY, g_audit.COUNT_DOCS , g_audit.COUNT_DEBUG, g_audit.COUNT_CODE , g_audit.COUNT_SLOCL);
-   yURG_msg ('-', "actual %4dp  %4df  %4df  %4dy     %4dl  %4de  %4dd  %4dd  %4dc  %4ds", my.COUNT_PROJS, my.COUNT_FILES, my.COUNT_FUNCS, my.COUNT_YLIBS, my.COUNT_LINES, my.COUNT_EMPTY, my.COUNT_DOCS , my.COUNT_DEBUG, my.COUNT_CODE , my.COUNT_SLOCL);
+   yURG_msg ('-', "audit  %4dp  %4df  %4df     %4dl  %4de  %4dd  %4dd  %4dc  %4ds", g_audit.A_nproj, g_audit.A_nfile, g_audit.A_nfunc, g_audit.A_nlines, g_audit.A_nempty, g_audit.A_ndocs , g_audit.A_ndebug, g_audit.A_ncode , g_audit.A_nslocl);
+   yURG_msg ('-', "actual %4dp  %4df  %4df     %4dl  %4de  %4dd  %4dd  %4dc  %4ds", my.g_nproj     , my.g_nfile     , my.g_nfunc     , my.g_nlines     , my.g_nempty     , my.g_ndocs      , my.g_ndebug     , my.g_ncode      , my.g_nslocl     );
    poly_db__read_audit ();
    yURG_msg (' ', "");
    /*---(complete)-----------------------*/
@@ -757,91 +748,138 @@ DATA__unit_prefix       (char a_proj [LEN_LABEL], char a_ftype, char a_file [LEN
    char        x_ftype     [LEN_SHORT] = "";
    strcpy   (unit_answer, "");
    sprintf (x_ftype, "%c", ychrvisible (a_ftype));
-   ystrlcat (unit_answer, ystrlpadquick  (a_proj, '<', '.', 20), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_proj, 20, '<', '.'), LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
    ystrlcat (unit_answer, x_ftype, LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
-   ystrlcat (unit_answer, ystrlpadquick  (a_file, '<', '.', 30), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_file, 30, '<', '.'), LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
-   ystrlcat (unit_answer, ystrlpadquick  (a_func, '<', '.', 30), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_func, 30, '<', '.'), LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
 
    return 0;
 }
 
 char
-DATA__unit_format       (char a_proj [LEN_LABEL], char a_ftype, char a_file [LEN_TITLE], char a_func [LEN_TITLE], int a_projs, int a_files, int a_funcs, int a_lines, int a_empty, int a_docs, int a_debug, int a_code, int a_slocl, int a_data, int a_count, int a_fore, int a_back, char a_head [LEN_TITLE], char a_tail [LEN_TITLE], int a_proto, int a_defn, int a_beg, int a_def, int a_end)
+DATA__unit_format       (char a_proj [LEN_LABEL], char a_ftype, char a_file [LEN_TITLE], char a_func [LEN_TITLE], int a_projs, int a_files, int a_funcs, int a_divs, int a_lines, int a_empty, int a_docs, int a_debug, int a_code, int a_slocl, int a_data, int a_hcount, int a_hfore, int a_hback, char a_hhead [LEN_TITLE], char a_htail [LEN_TITLE], int a_proto, int a_defn, int a_beg, int a_def, int a_end, int a_rcount, int a_rfore, int a_rback, char a_rhead [LEN_TITLE], char a_rtail [LEN_TITLE], int a_pcount, int a_pfore, int a_pback, char a_phead [LEN_TITLE], char a_ptail [LEN_TITLE])
 {
    char        x_ftype     [LEN_SHORT] = "";
+
+   /*---(prepare)------------------------*/
 
    strcpy   (unit_answer, "");
    sprintf (x_ftype, "%c", ychrvisible (a_ftype));
 
-   ystrlcat (unit_answer, ystrlpadquick  (a_proj, '<', '.', 20), LEN_RECD);
+   /*---(master)-------------------------*/
+
+   ystrlcat (unit_answer, yconv_pad_direct  (a_proj, 20, '<', '.'), LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
    ystrlcat (unit_answer, x_ftype, LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
-   ystrlcat (unit_answer, ystrlpadquick  (a_file, '<', '.', 30), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_file, 30, '<', '.'), LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
-   ystrlcat (unit_answer, ystrlpadquick  (a_func, '<', '.', 30), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_func, 30, '<', '.'), LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
 
-   ystrlcat (unit_answer, ystrl4quick ((double) a_projs, '>', ',', 0, '-', '.', '´', '-',  3), LEN_RECD);
+   /*---(object counts)------------------*/
+
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_projs,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    ystrlcat (unit_answer, " ", LEN_RECD);
-   ystrlcat (unit_answer, ystrl4quick ((double) a_files, '>', ',', 0, '-', '.', '´', '-',  5), LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_files,  5, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    ystrlcat (unit_answer, " ", LEN_RECD);
-   ystrlcat (unit_answer, ystrl4quick ((double) a_funcs, '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_funcs,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
+   ystrlcat (unit_answer, " ", LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_divs ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
+
+   /*---(line type counts)---------------*/
 
    ystrlcat (unit_answer, " / ", LEN_RECD);
-   ystrlcat (unit_answer, ystrl4quick ((double) a_lines, '>', ',', 0, '-', '.', '´', '-',  7), LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_lines,  7, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    ystrlcat (unit_answer, " ", LEN_RECD);
-   ystrlcat (unit_answer, ystrl4quick ((double) a_empty, '>', ',', 0, '-', '.', '´', '-',  7), LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_empty,  7, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    ystrlcat (unit_answer, " ", LEN_RECD);
-   ystrlcat (unit_answer, ystrl4quick ((double) a_docs , '>', ',', 0, '-', '.', '´', '-',  7), LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_docs ,  7, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    ystrlcat (unit_answer, " ", LEN_RECD);
-   ystrlcat (unit_answer, ystrl4quick ((double) a_debug, '>', ',', 0, '-', '.', '´', '-',  7), LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_debug,  7, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    ystrlcat (unit_answer, " ", LEN_RECD);
-   ystrlcat (unit_answer, ystrl4quick ((double) a_code , '>', ',', 0, '-', '.', '´', '-',  7), LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_code ,  7, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    ystrlcat (unit_answer, " ", LEN_RECD);
-   ystrlcat (unit_answer, ystrl4quick ((double) a_slocl, '>', ',', 0, '-', '.', '´', '-',  7), LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_slocl,  7, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    ystrlcat (unit_answer, " ", LEN_RECD);
-   ystrlcat (unit_answer, ystrl4quick ((double) a_data , '>', ',', 0, '-', '.', '´', '-',  7), LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_data ,  7, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
 
-   ystrlcat (unit_answer, "  Ï  ", LEN_RECD);
-   ystrlcat (unit_answer, ystrl4quick ((double) a_count, '>', ',', 0, '-', '.', '´', '-',  3), LEN_RECD);
+   /*---(contains)-----------------------*/
+
+   ystrlcat (unit_answer, "  Ï  HAS  ", LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_hcount,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    ystrlcat (unit_answer, "c ", LEN_RECD);
-   ystrlcat (unit_answer, ystrl4quick ((double) a_fore , '>', ',', 0, '-', '.', '´', '-',  3), LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_hfore ,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    ystrlcat (unit_answer, "f ", LEN_RECD);
-   ystrlcat (unit_answer, ystrl4quick ((double) a_back , '>', ',', 0, '-', '.', '´', '-',  3), LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_hback ,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    ystrlcat (unit_answer, "b  ", LEN_RECD);
 
    ystrlcat (unit_answer, "h=", LEN_RECD);
-   ystrlcat (unit_answer, ystrlpadquick  (a_head, '<', '.', 30), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_hhead, 30, '<', '.'), LEN_RECD);
    ystrlcat (unit_answer, "  t=", LEN_RECD);
-   ystrlcat (unit_answer, ystrlpadquick  (a_tail, '<', '.', 30), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_htail, 30, '<', '.'), LEN_RECD);
+
+   /*---(location)-----------------------*/
 
    ystrlcat (unit_answer, "  Ï  ", LEN_RECD);
    if (a_proto >= -1) {
-      ystrlcat (unit_answer, ystrl4quick ((double) a_proto, '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);
+      ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_proto,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
       ystrlcat (unit_answer, "p ", LEN_RECD);
    } else  ystrlcat (unit_answer, "······· ", LEN_RECD);
    if (a_proto >= -1) {
-      ystrlcat (unit_answer, ystrl4quick ((double) a_defn , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);
+      ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_defn ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
       ystrlcat (unit_answer, "d ", LEN_RECD);
    } else  ystrlcat (unit_answer, "······· ", LEN_RECD);
    if (a_proto >= -1) {
-      ystrlcat (unit_answer, ystrl4quick ((double) a_beg  , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);
+      ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_beg  ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
       ystrlcat (unit_answer, "b ", LEN_RECD);
    } else  ystrlcat (unit_answer, "······· ", LEN_RECD);
    if (a_proto >= -1) {
-      ystrlcat (unit_answer, ystrl4quick ((double) a_def  , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);
+      ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_def  ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
       ystrlcat (unit_answer, "v ", LEN_RECD);
    } else  ystrlcat (unit_answer, "······· ", LEN_RECD);
    if (a_proto >= -1) {
-      ystrlcat (unit_answer, ystrl4quick ((double) a_end  , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);
+      ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_end  ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
       ystrlcat (unit_answer, "e ", LEN_RECD);
    } else  ystrlcat (unit_answer, "······· ", LEN_RECD);
-   ystrlcat (unit_answer, " Ï", LEN_RECD);
+
+   /*---(requires)-----------------------*/
+
+   ystrlcat (unit_answer, " Ï  REQ  ", LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_rcount,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
+   ystrlcat (unit_answer, "c ", LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_rfore ,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
+   ystrlcat (unit_answer, "f ", LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_rback ,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
+   ystrlcat (unit_answer, "b  ", LEN_RECD);
+
+   ystrlcat (unit_answer, "h=", LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_rhead, 30, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, "  t=", LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_rtail, 30, '<', '.'), LEN_RECD);
+
+   /*---(provides)-----------------------*/
+
+   ystrlcat (unit_answer, "  Ï  PRO  ", LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_pcount,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
+   ystrlcat (unit_answer, "c ", LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_pfore ,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
+   ystrlcat (unit_answer, "f ", LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_pback ,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
+   ystrlcat (unit_answer, "b  ", LEN_RECD);
+
+   ystrlcat (unit_answer, "h=", LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_phead, 30, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, "  t=", LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_ptail, 30, '<', '.'), LEN_RECD);
+
+   /*---(end)----------------------------*/
+
+   ystrlcat (unit_answer, "  Ï", LEN_RECD);
 
    return 0;
 }
@@ -861,10 +899,13 @@ TOTAL_entry             (void)
       ystrlcpy (r, u->j_name, LEN_TITLE);
    }
    DATA__unit_format (
-         /* master */  "TOTAL", '-', "´", "´", 
-         /* counts */  my.g_nproj, my.g_nfile, my.g_nfunc, my.g_nlines, my.g_nempty, my.g_ndocs , my.g_ndebug, my.g_ncode , my.g_nslocl, my.g_ndata,
-         /* projs  */  c, c, c, s, r,
-         /* lines  */  -2, -2, -2, -2, -2);
+         /* master  */  "TOTAL", '-', "´", "´", 
+         /* objects */  my.g_nproj, my.g_nfile, my.g_nfunc, my.g_ndivs,
+         /* lines   */  my.g_nlines, my.g_nempty, my.g_ndocs , my.g_ndebug, my.g_ncode , my.g_nslocl, my.g_ndata,
+         /* contain */  c, c, c, s, r,
+         /* lines   */  -2, -2, -2, -2, -2,
+         /* require */  0, 0, 0, "(null)", "(null)",
+         /* provide */  0, 0, 0, "(null)", "(null)");
    return unit_answer;
 }
 
@@ -892,16 +933,16 @@ poly_db__unit           (char *a_question)
             ySORT_count (B_FUNCS));
    }
    else if (strcmp (a_question, "counts"    )     == 0) {
-      snprintf (unit_answer, LEN_RECD, "DB counts        : %4dp  %4df  %4df  %4dy     %4dl  %4de  %4dd  %4dd  %4dc  %4ds",
-            my.COUNT_PROJS, my.COUNT_FILES, my.COUNT_FUNCS, my.COUNT_YLIBS, 
-            my.COUNT_LINES, my.COUNT_EMPTY, my.COUNT_DOCS ,
-            my.COUNT_DEBUG, my.COUNT_CODE , my.COUNT_SLOCL);
+      /*> snprintf (unit_answer, LEN_RECD, "DB counts        : %4dp  %4df  %4df     %4dl  %4de  %4dd  %4dd  %4dc  %4ds",   <* 
+       *>       my.g_nproj, my.g_nfile, my.g_nfunc,                                                  <* 
+       *>       my.g_nlines, my.g_nempty, my.g_ndocs ,                                                                  <* 
+       *>       my.g_ndebug, my.g_ncode , my.g_nslocl);                                                                 <*/
    }
    else if (strcmp (a_question, "audits"    )     == 0) {
-      snprintf (unit_answer, LEN_RECD, "DB audits        : %4dp  %4df  %4df  %4dy     %4dl  %4de  %4dd  %4dd  %4dc  %4ds",
-            g_audit.COUNT_PROJS, g_audit.COUNT_FILES, g_audit.COUNT_FUNCS, g_audit.COUNT_YLIBS, 
-            g_audit.COUNT_LINES, g_audit.COUNT_EMPTY, g_audit.COUNT_DOCS ,
-            g_audit.COUNT_DEBUG, g_audit.COUNT_CODE , g_audit.COUNT_SLOCL);
+      /*> snprintf (unit_answer, LEN_RECD, "DB audits        : %4dp  %4df  %4df     %4dl  %4de  %4dd  %4dd  %4dc  %4ds",   <* 
+       *>       g_audit.A_nproj, g_audit.A_nfile, g_audit.A_nfunc,                              <* 
+       *>       g_audit.a_nlines, g_audit.A_nempty, g_audit.A_ndocs ,                                                   <* 
+       *>       g_audit.A_ndebug, g_audit.A_ncode , g_audit.A_nslocl);                                                  <*/
    }
    /*---(complete)-----------------------*/
    return unit_answer;

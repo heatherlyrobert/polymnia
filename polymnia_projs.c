@@ -64,22 +64,16 @@ char
 PROJS__wipe        (tPROJ *a_dst)
 {
    if (a_dst == NULL)  return -1;
-   /*---(overall)-----------*/
-   /*> a_dst->j_name      [0] = '\0';                                                 <*/
-   /*> a_dst->j_dir       [0] = '\0';                                                 <*/
-   /*> a_dst->j_written       =    0;                                                 <*/
    /*---(header entries)----*/
    HEADER_wipe (a_dst);
    /*---(other)-------------*/
    ystrlcpy (a_dst->j_manual, "········", LEN_LABEL);
    a_dst->j_grade     [0] = '\0';
    a_dst->j_git           =  '·';
-   /*---(stats)-------------*/
-   a_dst->j_funcs         =    0;
-   /*> poly_cats_counts_clear (a_dst->counts);                                        <*/
    /*---(counts)------------*/
    a_dst->j_nfile         =    0;
    a_dst->j_nfunc         =    0;
+   a_dst->j_ndivs         =    0;
    /*---(lines)-------------*/
    a_dst->j_nlines        =    0;
    a_dst->j_nempty        =    0;
@@ -127,11 +121,10 @@ PROJS_rando             (tPROJ *a_dst)
    ystrlcpy (a_dst->j_manual, "12345678", LEN_LABEL);
    strcpy (a_dst->j_grade , "grade");
    a_dst->j_git           =  'y';
-   /*---(stats)-------------*/
-   a_dst->j_funcs         =    1;
    /*---(counts)------------*/
    a_dst->j_nfile         =    3;
    a_dst->j_nfunc         =    4;
+   a_dst->j_ndivs         =    1;
    /*---(lines)-------------*/
    a_dst->j_nlines        =    6;
    a_dst->j_nempty        =    7;
@@ -167,12 +160,10 @@ PROJS__memory           (tPROJ *a_proj)
    /*---(master)-------------------------*/
    HEADER__memory    (a_proj);
    yENV_check_spacer ();
-   /*---(stats)--------------------------*/
-   yENV_check_num    (a_proj->j_funcs);
-   yENV_check_spacer ();
    /*---(counts)-------------------------*/
    yENV_check_num    (a_proj->j_nfile);
    yENV_check_num    (a_proj->j_nfunc);
+   yENV_check_num    (a_proj->j_ndivs);
    yENV_check_spacer ();
    /*---(lines)--------------------------*/
    yENV_check_num    (a_proj->j_nlines);
@@ -559,7 +550,7 @@ PROJS_list              (void)
       DEBUG_PROG   yLOG_info    ("answer"    , unit_answer);
       return unit_answer;
    }
-   ystrlcat (unit_answer, ystrl4quick ((double) c, '>', ',', 0, '-', '.', '´', '-',  3), LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) c,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    DEBUG_PROG   yLOG_info    ("answer"    , unit_answer);
    c = 0;
    rc = PROJS_by_cursor ('[', &v);
@@ -573,7 +564,7 @@ PROJS_list              (void)
    DEBUG_PROG   yLOG_value   ("c"         , c);
    if (c > 0) {
       ystrlcat (unit_answer, "  [", LEN_RECD);
-      ystrlcat (unit_answer, ystrl4quick ((double) c, '>', ',', 0, '-', '.', '´', '-',  3), LEN_RECD);
+      ystrlcat (unit_answer, yconv_4direct (NULL, (double) c,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
       ystrlcat (unit_answer, "]  Ï", LEN_RECD);
       DEBUG_PROG   yLOG_info    ("answer"    , unit_answer);
    }
@@ -594,10 +585,13 @@ PROJS_entry             (tPROJ *a_proj)
    char        r           [LEN_DESC]  = "(null)";
    if (a_proj == NULL) {
       DATA__unit_format (
-            /* master */  "(n/a)", '-', "´", "´",
-            /* counts */  -1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            /* files  */  0, 0, 0, "´", "´",
-            /* lines  */  -2, -2, -2, -2, -2);
+            /* master  */  "(n/a)", '-', "´", "´",
+            /* objects */  -1, 0, 0, 0,
+            /* lines   */  0, 0, 0, 0, 0, 0, 0,
+            /* contain */  0, 0, 0, "(null)", "(null)",
+            /* lines   */  -2, -2, -2, -2, -2,
+            /* require */  0, 0, 0, "(null)", "(null)",
+            /* provide */  0, 0, 0, "(null)", "(null)");
       return unit_answer;
    }
    u = a_proj;
@@ -610,10 +604,13 @@ PROJS_entry             (tPROJ *a_proj)
       v = u->j_itail; while (v != NULL) { ++x_back; v = v->i_prev; }
    }
    DATA__unit_format (
-         /* master */  t, '-', "´", "´", 
-         /* counts */  -1, u->j_nfile, u->j_nfunc, u->j_nlines, u->j_nempty, u->j_ndocs , u->j_ndebug, u->j_ncode , u->j_nslocl, u->j_ndata ,
-         /* files  */  c, x_fore, x_back, s, r,
-         /* lines  */  -2, -2, -2, -2, -2);
+         /* master  */  t, '-', "´", "´", 
+         /* objects */  -1, u->j_nfile, u->j_nfunc, u->j_ndivs,
+         /* lines   */  u->j_nlines, u->j_nempty, u->j_ndocs , u->j_ndebug, u->j_ncode , u->j_nslocl, u->j_ndata ,
+         /* contain */  c, x_fore, x_back, s, r,
+         /* lines   */  -2, -2, -2, -2, -2,
+         /* require */  0, 0, 0, "(null)", "(null)",
+         /* provide */  0, 0, 0, "(null)", "(null)");
    return unit_answer;
 }
 
@@ -877,15 +874,14 @@ PROJS_line              (tPROJ *a_proj, char a_style, char a_use, char a_pre, in
    /*---(statistics)---------------------*/
    if (strchr ("sLaApPT", a_style) != NULL) {
       if (a_proj != NULL) {
-         if (a_proj->COUNT_FILES > 0)  ystrl4main (a_proj->COUNT_FILES, x_files, 0, 'c', '-', LEN_TERSE);
-         if (a_proj->COUNT_FUNCS > 0)  ystrl4main (a_proj->COUNT_FUNCS, x_funcs, 0, 'c', '-', LEN_TERSE);
-         if (a_proj->COUNT_YLIBS > 0)  ystrl4main (a_proj->COUNT_YLIBS, x_ylibs, 0, 'c', '-', LEN_TERSE);
-         if (a_proj->COUNT_LINES > 0)  ystrl4main (a_proj->COUNT_LINES, x_lines, 0, 'c', '-', LEN_TERSE);
-         if (a_proj->COUNT_EMPTY > 0)  ystrl4main (a_proj->COUNT_EMPTY, x_empty, 0, 'c', '-', LEN_TERSE);
-         if (a_proj->COUNT_DOCS  > 0)  ystrl4main (a_proj->COUNT_DOCS , x_docs , 0, 'c', '-', LEN_TERSE);
-         if (a_proj->COUNT_DEBUG > 0)  ystrl4main (a_proj->COUNT_DEBUG, x_debug, 0, 'c', '-', LEN_TERSE);
-         if (a_proj->COUNT_CODE  > 0)  ystrl4main (a_proj->COUNT_CODE , x_code , 0, 'c', '-', LEN_TERSE);
-         if (a_proj->COUNT_SLOCL > 0)  ystrl4main (a_proj->COUNT_SLOCL, x_slocl, 0, 'c', '-', LEN_TERSE);
+         if (a_proj->j_nfile  > 0)  yconv_4main (NULL, a_proj->j_nfile , LEN_TERSE, 'F', '0', '?', x_files);
+         if (a_proj->j_nfunc  > 0)  yconv_4main (NULL, a_proj->j_nfunc , LEN_TERSE, 'F', '0', '?', x_funcs);
+         if (a_proj->j_nlines > 0)  yconv_4main (NULL, a_proj->j_nlines, LEN_TERSE, 'F', '0', '?', x_lines);
+         if (a_proj->j_nempty > 0)  yconv_4main (NULL, a_proj->j_nempty, LEN_TERSE, 'F', '0', '?', x_empty);
+         if (a_proj->j_ndocs  > 0)  yconv_4main (NULL, a_proj->j_ndocs , LEN_TERSE, 'F', '0', '?', x_docs );
+         if (a_proj->j_ndebug > 0)  yconv_4main (NULL, a_proj->j_ndebug, LEN_TERSE, 'F', '0', '?', x_debug);
+         if (a_proj->j_ncode  > 0)  yconv_4main (NULL, a_proj->j_ncode , LEN_TERSE, 'F', '0', '?', x_code );
+         if (a_proj->j_nslocl > 0)  yconv_4main (NULL, a_proj->j_nslocl, LEN_TERSE, 'F', '0', '?', x_slocl);
       }
       switch (x_type) {
       case 'h' :
@@ -1041,9 +1037,9 @@ PROJS_line              (tPROJ *a_proj, char a_style, char a_use, char a_pre, in
    /*---(memory)-------------------------*/
    if (strchr ("pfT"  , a_style) != NULL) {
       if (a_proj != NULL) {
-         if (a_proj->COUNT_TEXT  > 0)  ystrl4main (a_proj->COUNT_TEXT , x_text , 0, 'c', '-', LEN_TERSE);
-         if (a_proj->COUNT_DATA  > 0)  ystrl4main (a_proj->COUNT_DATA , x_data , 0, 'c', '-', LEN_TERSE);
-         if (a_proj->COUNT_BSS   > 0)  ystrl4main (a_proj->COUNT_BSS  , x_bss  , 0, 'c', '-', LEN_TERSE);
+         if (a_proj->j_text  > 0)  yconv_4main (NULL, a_proj->j_text , LEN_TERSE, 'F', '0', '?', x_text );
+         if (a_proj->j_data  > 0)  yconv_4main (NULL, a_proj->j_data , LEN_TERSE, 'F', '0', '?', x_data );
+         if (a_proj->j_bss   > 0)  yconv_4main (NULL, a_proj->j_bss  , LEN_TERSE, 'F', '0', '?', x_bss  );
       }
       switch (x_type) {
       case 'h' : sprintf (t, "---text-- ---data-- ---bss---  ");  break;
@@ -1107,7 +1103,7 @@ PROJS__unit         (char *a_question, int i)
       PROJS_by_index     (i, &u);
       if (u != NULL) {
          sprintf  (t, "[%.20s]", u->j_name);
-         snprintf (unit_answer, LEN_RECD, "PROJ stats  (%2d) : %-22.22s   %3d %3d %3d   %3d %3d %3d %3d %3d %3d", i, t, u->COUNT_FILES, u->COUNT_FUNCS, u->COUNT_YLIBS, u->COUNT_LINES, u->COUNT_EMPTY, u->COUNT_DOCS, u->COUNT_DEBUG, u->COUNT_CODE, u->COUNT_SLOCL);
+         snprintf (unit_answer, LEN_RECD, "PROJ stats  (%2d) : %-22.22s   %3d %3d   %3d %3d %3d %3d %3d %3d", i, t, u->j_nfile, u->j_nfunc, u->j_nlines, u->j_nempty, u->j_ndocs, u->j_ndebug, u->j_ncode, u->j_nslocl);
       } else {
          snprintf (unit_answer, LEN_RECD, "PROJ stats  (%2d) : %-22.22s     -   -   -     -   -   -   -   -   -", i, t);
       }

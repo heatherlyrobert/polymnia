@@ -135,15 +135,15 @@ STRUC__by_cursor        (char a_dir)
    if  (n >= s_nstruc)  return "(after tail)";
    x_curr = n;
    strcpy   (unit_answer, "");
-   ystrlcat (unit_answer, ystrl4quick ((double) n + 1                 , '>', ',', 0, '-', '.', '´', '-',  2), LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) n + 1                 ,  2, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    ystrlcat (unit_answer, " ", LEN_RECD);
-   ystrlcat (unit_answer, ystrlpadquick  (s_strucs [n].s_name         , '<', '.', 30), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (s_strucs [n].s_name         , 30, '<', '.'), LEN_RECD);
    ystrlcat (unit_answer, " ", LEN_RECD);
-   ystrlcat (unit_answer, ystrlpadquick  (s_strucs [n].s_file->i_name , '<', '.', 30), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (s_strucs [n].s_file->i_name , 30, '<', '.'), LEN_RECD);
    ystrlcat (unit_answer, " ", LEN_RECD);
-   ystrlcat (unit_answer, ystrl4quick ((double) s_strucs [n].s_line   , '>', ',', 0, '-', '.', '´', '-',  4), LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) s_strucs [n].s_line   ,  4, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    ystrlcat (unit_answer, " ", LEN_RECD);
-   ystrlcat (unit_answer, ystrl4quick ((double) s_strucs [n].s_nmember, '>', ',', 0, '-', '.', '´', '-',  3), LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) s_strucs [n].s_nmember,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    ystrlcat (unit_answer, "  Ï", LEN_RECD);
    return unit_answer;
 }

@@ -106,47 +106,6 @@ CODE__function_header   (tFUNC *a_func, char *a_recd, char *a_prev)
 static void  o___HELPERS_________o () { return; }
 
 char
-CODE_next_func          (tFILE *a_file, tFUNC **b_func)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   /*---(header)-------------------------*/
-   DEBUG_DATA   yLOG_senter  (__FUNCTION__);
-   /*---(defense)------------------------*/
-   DEBUG_DATA   yLOG_spoint  (a_file);
-   --rce;  if (a_file == NULL) {
-      DEBUG_DATA   yLOG_sexitr  (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_DATA   yLOG_spoint  (b_func);
-   --rce;  if (b_func == NULL) {
-      DEBUG_DATA   yLOG_sexitr  (__FUNCTION__, rce);
-      return rce;
-   }
-   DEBUG_DATA   yLOG_spoint  (*b_func);
-   /*---(first time)---------------------*/
-   --rce;  if (*b_func == NULL) {
-      DEBUG_DATA   yLOG_snote   ("first");
-      *b_func = a_file->i_chead;
-   }
-   /*---(next time)----------------------*/
-   else { 
-      DEBUG_DATA   yLOG_snote   ("next");
-      *b_func = (*b_func)->c_next;
-   }
-   /*---(trouble)-------------------------------*/
-   DEBUG_DATA   yLOG_spoint  (*b_func);
-   --rce;  if (*b_func == NULL) {
-      DEBUG_DATA   yLOG_snote   ("first/next is null");
-      DEBUG_DATA   yLOG_sexitr  (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(complete)------------------------------*/
-   DEBUG_DATA   yLOG_sexit   (__FUNCTION__);
-   return 1;
-}
-
-char
 CODE__before            (tFILE *a_file, int a_line, tFUNC **b_func, char *a_curr, char *a_prev)
 {
    /*---(locals)-----------+-----+-----+-*/
@@ -172,13 +131,6 @@ CODE__before            (tFILE *a_file, int a_line, tFUNC **b_func, char *a_curr
    /*---(check function)--------------*/
    rc = FUNCS_by_file_code (a_file, a_line, b_func);
    DEBUG_INPT   yLOG_value   ("find func" , rc);
-   /*> if (*b_func == NULL) {                                                         <* 
-    *>    rc = CODE_next_func     (a_file, b_func);                                   <* 
-    *> }                                                                              <* 
-    *> /+---(advance as needed)-----------+/                                          <* 
-    *> if (*b_func != NULL && (*b_func)->c_end > 0) {                                 <* 
-    *>    rc = CODE_next_func     (a_file, b_func);                                   <* 
-    *> }                                                                              <*/
    DEBUG_INPT   yLOG_point   ("*b_func"   , *b_func);
    /*---(found header)----------------*/
    if (*b_func != NULL) {
@@ -302,39 +254,39 @@ CODE__current           (tFILE *a_file, int a_line, tFUNC *a_func, char a_curr [
       }
    }
    /*---(DEBUG)--------------------------*/
-   /*> ystrlcpy (unit_answer, ystrl4quick ((double) a_line, '>', ',', 0, '-', '.', '´', '-',  5), LEN_RECD);                    <* 
+   /*> ystrlcpy (unit_answer, yconv_4direct (NULL, (double) a_line,  5, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);                    <* 
     *> ystrlcat (unit_answer, "  ", LEN_RECD);                                                                                  <* 
-    *> ystrlcat (unit_answer, ystrlpadquick  (x_label, '<', '.',  5), LEN_RECD);                                                <* 
+    *> ystrlcat (unit_answer, yconv_pad_direct  (x_label,  5, '<', '.'), LEN_RECD);                                                <* 
     *> ystrlcat (unit_answer, "  ", LEN_RECD);                                                                                  <* 
-    *> ystrlcat (unit_answer, ystrlpadquick  (x_note , '<', '.', 10), LEN_RECD);                                                <* 
+    *> ystrlcat (unit_answer, yconv_pad_direct  (x_note , 10, '<', '.'), LEN_RECD);                                                <* 
     *> ystrlcat (unit_answer, "  ", LEN_RECD);                                                                                  <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_file->i_nlines, '>', ',', 0, '-', '.', '´', '-',  7), LEN_RECD);          <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_file->i_nlines,  7, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);          <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_file->i_nempty, '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);          <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_file->i_nempty,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);          <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_file->i_ndocs , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);          <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_file->i_ndocs ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);          <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_file->i_ndebug, '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);          <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_file->i_ndebug,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);          <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_file->i_ncode , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);          <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_file->i_ncode ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);          <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_file->i_nslocl, '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);          <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_file->i_nslocl,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);          <* 
     *> ystrlcat (unit_answer, "  ", LEN_RECD);                                                                                  <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_file->i_ndocs_multi  , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);   <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_file->i_ndocs_multi  ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);   <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_file->i_ndocs_single , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);   <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_file->i_ndocs_single ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);   <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_file->i_ndocs_temp   , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);   <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_file->i_ndocs_temp   ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);   <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_file->i_ndocs_stemp  , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);   <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_file->i_ndocs_stemp  ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);   <* 
     *> ystrlcat (unit_answer, "  ", LEN_RECD);                                                                                  <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_file->i_ndocs_partial, '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);   <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_file->i_ndocs_partial,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);   <* 
     *> ystrlcat (unit_answer, "  ", LEN_RECD);                                                                                  <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_file->i_ndocs_depr   , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);   <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_file->i_ndocs_depr   ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);   <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_file->i_ndocs_testing, '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);   <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_file->i_ndocs_testing,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);   <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_file->i_ndocs_metis  , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);   <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_file->i_ndocs_metis  ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);   <* 
     *> ystrlcat (unit_answer, "  ", LEN_RECD);                                                                                  <* 
     *> ystrlcat (unit_answer, x_full, LEN_RECD);                                                                                <* 
     *> printf ("%s\n", unit_answer);                                                                                            <*/
@@ -450,7 +402,7 @@ CODE_from_file          (tPROJ *a_proj, tFILE *a_file, char a_ftype, char c_vars
    /*---(walk)---------------------------*/
    --rce;  while (rc >= 0) {
       /*---(read record)-----------------*/
-      rc = yENV_read (f, 'y', 'y', '-', &x_line, NULL, x_curr, x_prev);
+      rc = yENV_read (f, 'y', 'y', '-', '-', &x_line, NULL, x_curr, x_prev, NULL);
       DEBUG_INPT   yLOG_value   ("read"       , rc);
       if (rc < 0) {
          rc = yENV_close (&f);
@@ -458,7 +410,7 @@ CODE_from_file          (tPROJ *a_proj, tFILE *a_file, char a_ftype, char c_vars
          DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
          return  rce;
       }
-      if (rc == 0) {
+      if (rc == RC_DONE) {
          DEBUG_INPT   yLOG_note    ("hit end-of-file");
          break;
       }
@@ -509,35 +461,35 @@ char CODE_gather             (tPROJ *a_proj, char c_vars) {
    rc = FILES_run_for_project (a_proj, CODE_from_file, c_vars);
    /*---(DEBUG)--------------------------*/
    /*> printf ("\n\n");                                                                                                         <* 
-    *> ystrlcpy (unit_answer, ystrlpadquick  ("TOTALS"     , '<', '.', 24), LEN_RECD);                                          <* 
+    *> ystrlcpy (unit_answer, yconv_pad_direct  ("TOTALS"     , 24, '<', '.'), LEN_RECD);                                          <* 
     *> ystrlcat (unit_answer, "  ", LEN_RECD);                                                                                  <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_proj->j_nlines, '>', ',', 0, '-', '.', '´', '-',  7), LEN_RECD);          <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_proj->j_nlines,  7, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);          <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_proj->j_nempty, '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);          <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_proj->j_nempty,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);          <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_proj->j_ndocs , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);          <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_proj->j_ndocs ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);          <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_proj->j_ndebug, '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);          <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_proj->j_ndebug,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);          <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_proj->j_ncode , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);          <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_proj->j_ncode ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);          <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_proj->j_nslocl, '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);          <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_proj->j_nslocl,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);          <* 
     *> ystrlcat (unit_answer, "  ", LEN_RECD);                                                                                  <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_proj->j_ndocs_multi  , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);   <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_proj->j_ndocs_multi  ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);   <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_proj->j_ndocs_single , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);   <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_proj->j_ndocs_single ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);   <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_proj->j_ndocs_temp   , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);   <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_proj->j_ndocs_temp   ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);   <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_proj->j_ndocs_stemp  , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);   <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_proj->j_ndocs_stemp  ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);   <* 
     *> ystrlcat (unit_answer, "  ", LEN_RECD);                                                                                  <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_proj->j_ndocs_partial, '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);   <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_proj->j_ndocs_partial,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);   <* 
     *> ystrlcat (unit_answer, "  ", LEN_RECD);                                                                                  <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_proj->j_ndocs_depr   , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);   <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_proj->j_ndocs_depr   ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);   <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_proj->j_ndocs_testing, '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);   <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_proj->j_ndocs_testing,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);   <* 
     *> ystrlcat (unit_answer, " ", LEN_RECD);                                                                                   <* 
-    *> ystrlcat (unit_answer, ystrl4quick ((double) a_proj->j_ndocs_metis  , '>', ',', 0, '-', '.', '´', '-',  6), LEN_RECD);   <* 
+    *> ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_proj->j_ndocs_metis  ,  6, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);   <* 
     *> printf ("%s\n", unit_answer);                                                                                            <*/
    return rc;
 }
@@ -560,27 +512,27 @@ poly_code__unit         (char *a_question, int i)
    /*---(defense)------------------------*/
    snprintf (unit_answer, LEN_RECD, "CODE unit        : function number unknown");
    if (strcmp (a_question, "work"      )     == 0) {
-      FUNCS_by_index     (i, &u, NULL, NULL, NULL);
-      if (u != NULL) {
-         sprintf  (t, "[%.20s]", u->c_name);
-         if (u->WORK_CHOICE > 0)  sprintf (s, " %3dc", u->WORK_CHOICE);
-         else                     sprintf (s, "   ·c");
-         ystrlcat (r, s, LEN_RECD);
-         if (u->WORK_LOOP   > 0)  sprintf (s, " %3dl", u->WORK_LOOP);
-         else                     sprintf (s, "   ·l");
-         ystrlcat (r, s, LEN_RECD);
-         if (u->WORK_RETURN > 0)  sprintf (s, " %3dr", u->WORK_RETURN);
-         else                     sprintf (s, "   ·r");
-         ystrlcat (r, s, LEN_RECD);
-         if (u->WORK_RCE    > 0)  sprintf (s, " %3de", u->WORK_RCE);
-         else                     sprintf (s, "   ·e");
-         ystrlcat (r, s, LEN_RECD);
-         if (u->WORK_INDENT > 0)  sprintf (s, " %3di", u->WORK_INDENT);
-         else                     sprintf (s, "   ·i");
-         ystrlcat (r, s, LEN_RECD);
-         snprintf (unit_answer, LEN_RECD, "CODE work   (%2d) : %-22.22s  %s", i, t, r);
-      }  else
-         snprintf (unit_answer, LEN_RECD, "CODE work   (%2d) : %-22.22s    -c   -l   -r   -e   -i", i, t);
+      /*> FUNCS_by_index     (i, &u, NULL, NULL, NULL);                                                          <* 
+       *> if (u != NULL) {                                                                                       <* 
+       *>    sprintf  (t, "[%.20s]", u->c_name);                                                                 <* 
+       *>    if (u->WORK_CHOICE > 0)  sprintf (s, " %3dc", u->WORK_CHOICE);                                      <* 
+       *>    else                     sprintf (s, "   ·c");                                                      <* 
+       *>    ystrlcat (r, s, LEN_RECD);                                                                          <* 
+       *>    if (u->WORK_LOOP   > 0)  sprintf (s, " %3dl", u->WORK_LOOP);                                        <* 
+       *>    else                     sprintf (s, "   ·l");                                                      <* 
+       *>    ystrlcat (r, s, LEN_RECD);                                                                          <* 
+       *>    if (u->WORK_RETURN > 0)  sprintf (s, " %3dr", u->WORK_RETURN);                                      <* 
+       *>    else                     sprintf (s, "   ·r");                                                      <* 
+       *>    ystrlcat (r, s, LEN_RECD);                                                                          <* 
+       *>    if (u->WORK_RCE    > 0)  sprintf (s, " %3de", u->WORK_RCE);                                         <* 
+       *>    else                     sprintf (s, "   ·e");                                                      <* 
+       *>    ystrlcat (r, s, LEN_RECD);                                                                          <* 
+       *>    if (u->WORK_INDENT > 0)  sprintf (s, " %3di", u->WORK_INDENT);                                      <* 
+       *>    else                     sprintf (s, "   ·i");                                                      <* 
+       *>    ystrlcat (r, s, LEN_RECD);                                                                          <* 
+       *>    snprintf (unit_answer, LEN_RECD, "CODE work   (%2d) : %-22.22s  %s", i, t, r);                      <* 
+       *> }  else                                                                                                <* 
+       *>    snprintf (unit_answer, LEN_RECD, "CODE work   (%2d) : %-22.22s    -c   -l   -r   -e   -i", i, t);   <*/
    }
    else if (strcmp (a_question, "file"      )     == 0) {
       if (s_file != NULL)  sprintf  (t, "[%.20s]", s_name);

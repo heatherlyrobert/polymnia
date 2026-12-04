@@ -73,13 +73,13 @@ PROJS_footprint        (tPROJ *a_proj)
    x_len = strlen (x_name);
    DEBUG_INPT   yLOG_info    ("x_name"    , x_name);
    /*---(save totals)--------------------*/
-   x_text = a_proj->COUNT_TEXT;
-   x_data = a_proj->COUNT_DATA;
-   x_bss  = a_proj->COUNT_BSS;
+   x_text = a_proj->j_text;
+   x_data = a_proj->j_data;
+   x_bss  = a_proj->j_bss;
    /*---(defaults)-----------------------*/
-   a_proj->COUNT_TEXT = 0;
-   a_proj->COUNT_DATA = 0;
-   a_proj->COUNT_BSS  = 0;
+   a_proj->j_text = 0;
+   a_proj->j_data = 0;
+   a_proj->j_bss  = 0;
    /*---(check for existance)------------*/
    rci = lstat (x_name, &st);
    DEBUG_FILE   yLOG_value   ("lstat"     , rci);
@@ -118,19 +118,19 @@ PROJS_footprint        (tPROJ *a_proj)
       DEBUG_SORT   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   a_proj->COUNT_TEXT = atoi (p);
+   a_proj->j_text = atoi (p);
    p = strtok_r (NULL  , " ", &r);
    --rce;  if (p == NULL) {
       DEBUG_SORT   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   a_proj->COUNT_DATA = atoi (p);
+   a_proj->j_data = atoi (p);
    p = strtok_r (NULL  , " ", &r);
    --rce;  if (p == NULL) {
       DEBUG_SORT   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   a_proj->COUNT_BSS  = atoi (p);
+   a_proj->j_bss  = atoi (p);
    /*---(close)---------------------------------*/
    rc = fclose (f);
    DEBUG_INPT   yLOG_point   ("close"     , rc);
@@ -161,9 +161,9 @@ PROJS_footprint        (tPROJ *a_proj)
       DEBUG_SORT   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   x_header->COUNT_TEXT = a_proj->COUNT_TEXT - x_text;
-   x_header->COUNT_DATA = a_proj->COUNT_DATA - x_data;
-   x_header->COUNT_BSS  = a_proj->COUNT_BSS  - x_bss;
+   x_header->i_text = a_proj->j_text - x_text;
+   x_header->i_data = a_proj->j_data - x_data;
+   x_header->i_bss  = a_proj->j_bss  - x_bss;
    /*---(complete)------------------------------*/
    DEBUG_INPT   yLOG_exit    (__FUNCTION__);
    return 0;
@@ -207,9 +207,9 @@ FILES_footprint        (tFILE *a_file)
    x_name [++x_len] = '\0';
    DEBUG_INPT   yLOG_info    ("x_name"    , x_name);
    /*---(defaults)-----------------------*/
-   a_file->COUNT_TEXT = 0;
-   a_file->COUNT_DATA = 0;
-   a_file->COUNT_BSS  = 0;
+   a_file->i_text     = 0;
+   a_file->i_data     = 0;
+   a_file->i_bss      = 0;
    /*---(check for existance)------------*/
    rci = lstat (x_name, &st);
    DEBUG_FILE   yLOG_value   ("lstat"     , rci);
@@ -248,19 +248,19 @@ FILES_footprint        (tFILE *a_file)
       DEBUG_SORT   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   a_file->i_proj->COUNT_TEXT += a_file->COUNT_TEXT = atoi (p);
+   a_file->i_proj->j_text += a_file->i_text = atoi (p);
    p = strtok_r (NULL  , " ", &r);
    --rce;  if (p == NULL) {
       DEBUG_SORT   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   a_file->i_proj->COUNT_DATA += a_file->COUNT_DATA = atoi (p);
+   a_file->i_proj->j_data += a_file->i_data = atoi (p);
    p = strtok_r (NULL  , " ", &r);
    --rce;  if (p == NULL) {
       DEBUG_SORT   yLOG_exitr   (__FUNCTION__, rce);
       return rce;
    }
-   a_file->i_proj->COUNT_BSS  += a_file->COUNT_BSS  = atoi (p);
+   a_file->i_proj->j_bss  += a_file->i_bss  = atoi (p);
    /*---(close)---------------------------------*/
    rc = fclose (f);
    DEBUG_INPT   yLOG_point   ("close"     , rc);

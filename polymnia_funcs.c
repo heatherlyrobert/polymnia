@@ -234,8 +234,6 @@ FUNCS__wipe             (tFUNC *a_func)
    a_func->c_score   [0] = '\0';
    a_func->c_anatomy [0] = '\0';
    a_func->c_match   [0] = '\0';
-   /*---(counts)------------*/
-   a_func->c_nylib       =    0;
    /*---(lines)-------------*/
    a_func->c_nlines      =    0;
    a_func->c_nempty      =    0;
@@ -247,16 +245,16 @@ FUNCS__wipe             (tFUNC *a_func)
    /*---(functions)----------------------*/
    a_func->c_prev        = NULL;
    a_func->c_next        = NULL;
-   a_func->c_work        = NULL;
-   /*---(ylib)---------------------------*/
-   a_func->c_yhead       = NULL;
-   a_func->c_ytail       = NULL;
-   a_func->c_ycount      = 0;
+   /*---(provides)-----------------------*/
+   a_func->c_npro        =    0;
+   a_func->c_phead       = NULL;
+   a_func->c_ptail       = NULL;
+   /*---(requires)-----------------------*/
+   a_func->c_nreq        =    0;
+   a_func->c_rhead       = NULL;
+   a_func->c_rtail       = NULL;
    /*---(sorting)------------------------*/
    a_func->c_btree       = NULL;
-   /*---(clear counts/stats)-------------*/
-   /*> poly_cats_counts_clear (a_func->counts);                                       <*/
-   /*> poly_cats_stats_clear  (a_func->stats);                                        <*/
    /*---(complete)-----------------------*/
    DEBUG_PROG   yLOG_exit    (__FUNCTION__);
    return 1;
@@ -289,9 +287,6 @@ FUNCS__memory           (tFUNC *a_func)
    yENV_check_str    (a_func->c_anatomy);
    yENV_check_str    (a_func->c_match);
    yENV_check_spacer ();
-   /*---(counts)-------------------------*/
-   yENV_check_num    (a_func->c_nylib);
-   yENV_check_spacer ();
    /*---(lines)--------------------------*/
    yENV_check_num    (a_func->c_nlines);
    yENV_check_num    (a_func->c_nempty);
@@ -304,12 +299,16 @@ FUNCS__memory           (tFUNC *a_func)
    /*---(functions)----------------------*/
    yENV_check_ptr    (a_func->c_prev);
    yENV_check_ptr    (a_func->c_next);
-   yENV_check_ptr    (a_func->c_work);
    yENV_check_spacer ();
-   /*---(ylib)---------------------------*/
-   yENV_check_ptr    (a_func->c_yhead);
-   yENV_check_ptr    (a_func->c_ytail);
-   yENV_check_num    (a_func->c_ycount);
+   /*---(provides)-----------------------*/
+   yENV_check_num    (a_func->c_npro);
+   yENV_check_ptr    (a_func->c_phead);
+   yENV_check_ptr    (a_func->c_ptail);
+   yENV_check_spacer ();
+   /*---(requires)-----------------------*/
+   yENV_check_num    (a_func->c_nreq);
+   yENV_check_ptr    (a_func->c_rhead);
+   yENV_check_ptr    (a_func->c_rtail);
    yENV_check_spacer ();
    /*---(btree)--------------------------*/
    yENV_check_ptr    (a_func->c_btree);
@@ -324,78 +323,79 @@ FUNCS_rando             (tFUNC *a_func)
    char        rce         =  -10;
    --rce;  if (a_func == NULL)  return rce;
    /*---(master)-------------------------*/
-   a_func->c_type   = 'Z';
+   a_func->c_type        = 'Z';
    strcpy (a_func->c_name   , "name");
    strcpy (a_func->c_hint   , "hint");
    strcpy (a_func->c_rlong  , "rlong");
    strcpy (a_func->c_purpose, "purpose");
-   a_func->c_ready  = 'x';
+   a_func->c_ready       = 'x';
    /*---(location)-----------------------*/
-   a_func->c_proto  = 0x01;
-   a_func->c_file   = 0x02;
-   a_func->c_line   = 0x03;
-   a_func->c_beg    = 0x04;
-   a_func->c_def    = 0x04;
-   a_func->c_end    = 0x05;
+   a_func->c_proto       = 0x01;
+   a_func->c_file        = 0x02;
+   a_func->c_line        = 0x03;
+   a_func->c_beg         = 0x04;
+   a_func->c_def         = 0x04;
+   a_func->c_end         = 0x05;
    /*---(characterization)---------------*/
-   a_func->c_stats         = 0xFF;
+   a_func->c_stats       = 0xFF;
    strcpy (a_func->c_score  , "score");
    strcpy (a_func->c_anatomy, "anatomy");
    strcpy (a_func->c_match  , "match");
-   /*---(counts)-------------------------*/
-   a_func->c_nylib         =    5;
    /*---(lines)--------------------------*/
-   a_func->c_nlines        =    6;
-   a_func->c_nempty        =    7;
-   a_func->c_ndocs         =    8;
-   a_func->c_ndebug        =    9;
-   a_func->c_ncode         =   10;
-   a_func->c_nslocl        =   11;
-   a_func->c_ndata         =   20;
+   a_func->c_nlines      =    6;
+   a_func->c_nempty      =    7;
+   a_func->c_ndocs       =    8;
+   a_func->c_ndebug      =    9;
+   a_func->c_ncode       =   10;
+   a_func->c_nslocl      =   11;
+   a_func->c_ndata       =   20;
    /*---(functions)----------------------*/
-   a_func->c_prev   = 0x11;
-   a_func->c_next   = 0x12;
-   a_func->c_work   = 0x13;
-   /*---(ylib)---------------------------*/
-   a_func->c_yhead  = 0x14;
-   a_func->c_ytail  = 0x15;
-   a_func->c_ycount = 0x16;
+   a_func->c_prev        = 0x11;
+   a_func->c_next        = 0x12;
+   /*---(provides)-----------------------*/
+   a_func->c_npro        =   21;
+   a_func->c_phead       = 0x22;
+   a_func->c_ptail       = 0x23;
+   /*---(requires)-----------------------*/
+   a_func->c_nreq        =   24;
+   a_func->c_rhead       = 0x25;
+   a_func->c_rtail       = 0x26;
    /*---(btree)--------------------------*/
-   a_func->c_btree  = 0x17;
+   a_func->c_btree       = 0x17;
    /*---(complete)-----------------------*/
    return 0;
 }
 
-char           /* DEPRICATED SOON */
-WORK__wipe              (tWORK *a_work)
-{
-   int         i           =    0;
-   /*---(header)-------------------------*/
-   DEBUG_PROG   yLOG_enter   (__FUNCTION__);
-   /*---(positioning)--------------------*/
-   a_work->beg      = -1;
-   a_work->end      = -1;
-   for (i = 0; i < MAX_TEMPS; ++i)  a_work->temp [i] = 0;
-   a_work->temp [0]   = -1;  /* params is special */
-   a_work->locals [0] = '\0';
-   /*---(complete)-----------------------*/
-   DEBUG_PROG   yLOG_exit    (__FUNCTION__);
-   return 1;
-}
+/*> char           /+ DEPRICATED SOON +/                                                        <* 
+ *> WORK__wipe              (tWORK *a_work)                                                     <* 
+ *> {                                                                                           <* 
+ *>    int         i           =    0;                                                          <* 
+ *>    /+---(header)-------------------------+/                                                 <* 
+ *>    DEBUG_PROG   yLOG_enter   (__FUNCTION__);                                                <* 
+ *>    /+---(positioning)--------------------+/                                                 <* 
+ *>    a_work->beg      = -1;                                                                   <* 
+ *>    a_work->end      = -1;                                                                   <* 
+ *>    /+> for (i = 0; i < MAX_TEMPS; ++i)  a_work->temp [i] = 0;                         <+/   <* 
+ *>    /+> a_work->temp [0]   = -1;  /+ params is special +/                              <+/   <* 
+ *>    /+> a_work->locals [0] = '\0';                                                     <+/   <* 
+ *>    /+---(complete)-----------------------+/                                                 <* 
+ *>    DEBUG_PROG   yLOG_exit    (__FUNCTION__);                                                <* 
+ *>    return 1;                                                                                <* 
+ *> }                                                                                           <*/
 
-char*           /* DEPRICATED SOON */
-WORK__memory            (tWORK *a_work)
-{
-   /*---(master)-------------------------*/
-   yENV_check_beg    ();
-   yENV_check_num    (a_work->beg);
-   yENV_check_num    (a_work->end);
-   yENV_check_num    (a_work->temp [0]);
-   yENV_check_str    (a_work->locals);
-   yENV_check_end    ();
-   /*---(complete)-----------------------*/
-   return yENV_check ();
-}
+/*> char*           /+ DEPRICATED SOON +/                                             <* 
+ *> WORK__memory            (tWORK *a_work)                                           <* 
+ *> {                                                                                 <* 
+ *>    /+---(master)-------------------------+/                                       <* 
+ *>    yENV_check_beg    ();                                                          <* 
+ *>    yENV_check_num    (a_work->beg);                                               <* 
+ *>    yENV_check_num    (a_work->end);                                               <* 
+ *>    yENV_check_num    (a_work->temp [0]);                                          <* 
+ *>    yENV_check_str    (a_work->locals);                                            <* 
+ *>    yENV_check_end    ();                                                          <* 
+ *>    /+---(complete)-----------------------+/                                       <* 
+ *>    return yENV_check ();                                                          <* 
+ *> }                                                                                 <*/
 
 
 
@@ -409,9 +409,9 @@ char FUNCS_force  (tFUNC **r_new) { return yENV_new  ("func", sizeof (tFUNC), r_
 char FUNCS__free  (tFUNC **b_old) { return yENV_free ("func", b_old, NULL); }
 
 /* DEPRICATED SOON */
-char WORK__new    (tWORK **r_new) { return yENV_new  ("work", sizeof (tWORK), r_new, NULL, '-', WORK__wipe); }
-char WORK_force   (tWORK **r_new) { return yENV_new  ("work", sizeof (tWORK), r_new, NULL, 'y', WORK__wipe); }
-char WORK__free   (tWORK **b_old) { return yENV_free ("work", b_old, NULL); }
+/*> char WORK__new    (tWORK **r_new) { return yENV_new  ("work", sizeof (tWORK), r_new, NULL, '-', WORK__wipe); }   <*/
+/*> char WORK_force   (tWORK **r_new) { return yENV_new  ("work", sizeof (tWORK), r_new, NULL, 'y', WORK__wipe); }   <*/
+/*> char WORK__free   (tWORK **b_old) { return yENV_free ("work", b_old, NULL); }     <*/
 
 
 
@@ -456,15 +456,20 @@ FUNCS__hook             (tFILE *a_file, tFUNC *a_func)
    /*---(update count)-------------------*/
    DEBUG_DATA   yLOG_note    ("increment counts");
    ++(a_file->i_ccount);
-   ++(a_file->i_proj->j_funcs);
    DEBUG_DATA   yLOG_value   ("ccount"    , a_file->i_ccount);
-   DEBUG_DATA   yLOG_value   ("j_funcs"   , a_file->i_proj->j_funcs);
    DEBUG_DATA   yLOG_char    ("c_type"    , a_func->c_type);
    if (strchr ("!sS", a_func->c_type) != NULL)  {
       DEBUG_DATA   yLOG_note    ("real function");
       ++(a_file->i_nfunc);
       ++(a_file->i_proj->j_nfunc);
       ++(my.g_nfunc);
+      DEBUG_DATA   yLOG_value   ("j_nfunc"   , a_file->i_proj->j_nfunc);
+   } else if (a_func->c_type == '_') {
+      DEBUG_DATA   yLOG_note    ("divider as function");
+      ++(a_file->i_ndivs);
+      ++(a_file->i_proj->j_ndivs);
+      ++(my.g_ndivs);
+      DEBUG_DATA   yLOG_value   ("j_ndivs"   , a_file->i_proj->j_ndivs);
    }
    /*---(complete)------------------------------*/
    DEBUG_DATA   yLOG_exit    (__FUNCTION__);
@@ -493,15 +498,20 @@ FUNCS__unhook           (tFUNC *a_func)
    /*---(update count)-------------------*/
    DEBUG_DATA   yLOG_note    ("decrement counts");
    --(a_func->c_file->i_ccount);
-   --(a_func->c_file->i_proj->j_funcs);
    DEBUG_DATA   yLOG_sint    (a_func->c_file->i_ccount);
-   DEBUG_DATA   yLOG_sint    (a_func->c_file->i_proj->j_funcs);
    DEBUG_DATA   yLOG_schar   (a_func->c_type);
    if (strchr ("!sS", a_func->c_type) != NULL)  {
       DEBUG_DATA   yLOG_snote   ("real function");
       --(a_func->c_file->i_nfunc);
       --(a_func->c_file->i_proj->j_nfunc);
       --(my.g_nfunc);
+      DEBUG_DATA   yLOG_value   ("j_nfunc"   , a_func->c_file->i_proj->j_nfunc);
+   } else if (a_func->c_type == '_') {
+      DEBUG_DATA   yLOG_note    ("divider as function");
+      --(a_func->c_file->i_ndivs);
+      --(a_func->c_file->i_proj->j_ndivs);
+      --(my.g_ndivs);
+      DEBUG_DATA   yLOG_value   ("j_nfunc"   , a_func->c_file->i_proj->j_nfunc);
    }
    /*---(untie func from file)-----------*/
    DEBUG_DATA   yLOG_snote   ("unset file");
@@ -591,12 +601,12 @@ FUNCS_add               (tFILE *a_file, char a_name [LEN_TITLE], char a_type, in
       return rce;
    }
    /*---(DEPRICATED SOON)----------------*/
-   rc = WORK__new      (&(x_new->c_work));
-   DEBUG_DATA   yLOG_point   ("->work"    , x_new->c_work);
-   --rce;  if (rc < 0 || x_new->c_work == NULL) {
-      DEBUG_DATA   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
+   /*> rc = WORK__new      (&(x_new->c_work));                                        <* 
+    *> DEBUG_DATA   yLOG_point   ("->work"    , x_new->c_work);                       <* 
+    *> --rce;  if (rc < 0 || x_new->c_work == NULL) {                                 <* 
+    *>    DEBUG_DATA   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+    *>    return rce;                                                                 <* 
+    *> }                                                                              <*/
    /*---(populate)-----------------------*/
    DEBUG_DATA   yLOG_note    ("populate");
    ystrlcpy (x_new->c_name, a_name, LEN_TITLE);
@@ -624,7 +634,7 @@ FUNCS_add               (tFILE *a_file, char a_name [LEN_TITLE], char a_type, in
       return rce;
    }
    /*---(create hint)--------------------*/
-   rc = ystrlhint (ySORT_count (B_FUNCS) - 1, "lA", x_new->c_hint);
+   rc = yconv_hint (ySORT_count (B_FUNCS) - 1, "lA", NULL, x_new->c_hint);
    DEBUG_DATA   yLOG_value   ("hint"      , rc);
    --rce;  if (rc < 0) {
       DEBUG_DATA   yLOG_exitr   (__FUNCTION__, rce);
@@ -658,7 +668,7 @@ FUNCS_remove            (tFUNC **b_old)
    }
    DEBUG_DATA   yLOG_note    ((*b_old)->c_name);
    /*---(purge ylib links)---------------*/
-   rc = poly_ylib_purge  (*b_old, '-');
+   /*> rc = poly_ylib_purge  (*b_old, '-');                                           <*/
    DEBUG_DATA   yLOG_value   ("purge ylib", rc);
    --rce;  if (rc < 0) {
       DEBUG_DATA   yLOG_exitr   (__FUNCTION__, rce);
@@ -1385,7 +1395,7 @@ FUNCS_in_file_list      (tFILE *a_file)
    /*---(defense)------------------------*/
    if (a_file == NULL) return "(null file)";
    /*---(leader)-------------------------*/
-   ystrlcat (unit_answer, ystrlpadquick  (a_file->i_name, '<', '.', 30), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_file->i_name, 30, '<', '.'), LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
    /*---(prepare)------------------------*/
    u = a_file;
@@ -1396,7 +1406,7 @@ FUNCS_in_file_list      (tFILE *a_file)
    }
    /*---(count)--------------------------*/
    c = u->i_ccount;
-   ystrlcat (unit_answer, ystrl4quick ((double) c, '>', ',', 0, '-', '.', '´', '-',  3), LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) c,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    c = 0;
    /*---(walk)---------------------------*/
    while (v != NULL) {
@@ -1408,7 +1418,7 @@ FUNCS_in_file_list      (tFILE *a_file)
    /*---(trailer)------------------------*/
    if (c > 0) {
       ystrlcat (unit_answer, "  [", LEN_RECD);
-      ystrlcat (unit_answer, ystrl4quick ((double) c, '>', ',', 0, '-', '.', '´', '-',  3), LEN_RECD);
+      ystrlcat (unit_answer, yconv_4direct (NULL, (double) c,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
       ystrlcat (unit_answer, "]  Ï", LEN_RECD);
    }
    /*---(complete)-----------------------*/
@@ -1418,36 +1428,61 @@ FUNCS_in_file_list      (tFILE *a_file)
 char*
 FUNCS_entry             (tFUNC *a_func)
 {
+   /*---(locals)-----------+-----+-----+-*/
    tFUNC      *u           = NULL;
-   tYLIB      *v           = NULL;
-   int         c           =    0;
-   int         x_fore      =    0;
-   int         x_back      =    0;
-   char        t           [LEN_DESC]  = "(n/a)";
-   char        s           [LEN_DESC]  = "(null)";
-   char        r           [LEN_DESC]  = "(null)";
+   tGRAPH     *v           = NULL;
+   /*---(require)------------------------*/
+   int         x_rcount    =    0;
+   int         x_rfore     =    0;
+   int         x_rback     =    0;
+   char        x_rhead     [LEN_DESC]  = "(null)";
+   char        x_rtail     [LEN_DESC]  = "(null)";
+   /*---(provide)------------------------*/
+   int         x_pcount    =    0;
+   int         x_pfore     =    0;
+   int         x_pback     =    0;
+   char        x_phead     [LEN_DESC]  = "(null)";
+   char        x_ptail     [LEN_DESC]  = "(null)";
+   /*---(null)---------------------------*/
    if (a_func == NULL) {
       DATA__unit_format (
-            /* master */  "(n/a)", '-', "´", "´",
-            /* counts */  -1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            /* files  */  0, 0, 0, "´", "´",
-            /* lines  */  -1, -1, -1, -1, -1);
+            /* master  */  "(n/a)", '-', "·", "·",
+            /* objects */  -2, -2, -2, -2,
+            /* lines   */  -2, -2, -2, -2, -2, -2, -2,
+            /* contain */  -2, -2, -2, "·", "·",
+            /* lines   */  -2, -2, -2, -2, -2,
+            /* require */  -2, -2, -2, "·", "·",
+            /* provide */  -2, -2, -2, "·", "·");
       return unit_answer;
    }
+   /*---(function)-----------------------*/
    u = a_func;
-   ystrlcpy (t, u->c_name, LEN_LABEL);
-   c = u->c_ycount;
-   if (u->c_yhead != NULL) {
-      ystrlcpy (s, u->c_yhead->y_name, LEN_TITLE);
-      ystrlcpy (r, u->c_ytail->y_name, LEN_TITLE);
-      v = u->c_yhead; while (v != NULL) { ++x_fore; v = v->y_next; }
-      v = u->c_ytail; while (v != NULL) { ++x_back; v = v->y_prev; }
+   /*---(save provides)------------------*/
+   x_rcount = u->c_npro;
+   if (u->c_phead != NULL) {
+      ystrlcpy (x_rhead, u->c_phead->w_provide->c_name, LEN_TITLE);
+      ystrlcpy (x_rtail, u->c_ptail->w_provide->c_name, LEN_TITLE);
+      v = u->c_phead;  while (v != NULL) { ++x_rfore; v = v->w_pnext; }
+      v = u->c_ptail;  while (v != NULL) { ++x_rback; v = v->w_pprev; }
    }
+   /*---(save requires)------------------*/
+   x_pcount = u->c_nreq;
+   if (u->c_rhead != NULL) {
+      ystrlcpy (x_phead, u->c_rhead->w_require->c_name, LEN_TITLE);
+      ystrlcpy (x_ptail, u->c_rtail->w_require->c_name, LEN_TITLE);
+      v = u->c_rhead;  while (v != NULL) { ++x_pfore; v = v->w_rnext; }
+      v = u->c_rtail;  while (v != NULL) { ++x_pback; v = v->w_rprev; }
+   }
+   /*---(display)------------------------*/
    DATA__unit_format (
-         /* master */  u->c_file->i_proj->j_name, u->c_file->i_type, u->c_file->i_name, u->c_name, 
-         /* counts */  -1, -1, -1, u->c_nlines, u->c_nempty, u->c_ndocs , u->c_ndebug, u->c_ncode , u->c_nslocl, u->c_ndata ,
-         /* files  */  c, x_fore, x_back, s, r,
-         /* lines  */  u->c_proto, u->c_line, u->c_beg, u->c_def, u->c_end);
+         /* master  */  u->c_file->i_proj->j_name, u->c_file->i_type, u->c_file->i_name, u->c_name, 
+         /* objects */  -1, -1, -1, -1,
+         /* lines   */  u->c_nlines, u->c_nempty, u->c_ndocs , u->c_ndebug, u->c_ncode , u->c_nslocl, u->c_ndata ,
+         /* contain */  -2, -2, -2, "·", "·",
+         /* lines   */  u->c_proto, u->c_line, u->c_beg, u->c_def, u->c_end,
+         /* require */  x_rcount, x_rfore, x_rback, x_rhead, x_rtail,
+         /* provide */  x_pcount, x_pfore, x_pback, x_phead, x_ptail);
+   /*---(complete)-----------------------*/
    return unit_answer;
 }
 
@@ -1457,7 +1492,7 @@ FUNCS_header            (tFUNC *a_func)
    tFUNC      *u           = NULL;
    if (a_func == NULL) {
       DATA__unit_prefix ("(n/a)", '-', "´", "´");
-      ystrlcat (unit_answer, ystrlpadquick  ("´", '<', '.', 144), LEN_RECD);
+      ystrlcat (unit_answer, yconv_pad_direct  ("´", 144, '<', '.'), LEN_RECD);
       ystrlcat (unit_answer, "  Ï", LEN_RECD);
       return unit_answer;
    }
@@ -1556,11 +1591,11 @@ FUNCS__prefix           (tFUNC *a_func, char a_spec, int a, int b, int c)
    if (strchr ("t"  , a_spec) != NULL) {
       switch (x_type) {
       case '-' :
-         if (a_func->STATS_SINGLE == 'y') {
-            if (strncmp (a_func->c_name, "o___", 4) == 0)   sprintf (t, "%-2.2s ·", a_func->c_hint);
-            else                                          sprintf (t, "%-2.2s á", a_func->c_hint);
-         }
-         else  sprintf (t, "%-2.2s  ", a_func->c_hint);
+         /*> if (a_func->STATS_SINGLE == 'y') {                                                            <* 
+          *>    if (strncmp (a_func->c_name, "o___", 4) == 0)   sprintf (t, "%-2.2s ·", a_func->c_hint);   <* 
+          *>    else                                          sprintf (t, "%-2.2s á", a_func->c_hint);     <* 
+          *> }                                                                                             <*/
+         /*> else  sprintf (t, "%-2.2s  ", a_func->c_hint);                           <*/
          break;
       case 'h' :
          sprintf (t, "func");
@@ -1626,10 +1661,9 @@ FUNCS__core             (tFUNC *a_func, char a_spec, int c)
    if (strchr ("Ss"  , a_spec) != NULL) {
       switch (x_type) {
       case '-' :
-         sprintf (t, "%5d § %7d § %7d § %7d § %7d § %7d § %7d § ",
-               a_func->COUNT_YLIBS,
-               a_func->COUNT_LINES, a_func->COUNT_EMPTY, a_func->COUNT_DOCS ,
-               a_func->COUNT_DEBUG, a_func->COUNT_CODE , a_func->COUNT_SLOCL);
+         sprintf (t, "%7d § %7d § %7d § %7d § %7d § %7d § ",
+               a_func->c_nlines, a_func->c_nempty, a_func->c_ndocs ,
+               a_func->c_ndebug, a_func->c_ncode , a_func->c_nslocl);
          break;
       case 'h' :
          sprintf (t, "%-s § "   , s_short);
@@ -1867,37 +1901,37 @@ FUNCS__unit             (char *a_question, int i)
          snprintf (unit_answer, LEN_RECD, "FUNC head   (%2d) : []                     []         0[]                                          -", i);
    }
    else if (strcmp (a_question, "entry"     )     == 0) {
-      FUNCS_by_index     (i, &u, NULL, NULL, NULL);
-      if (u != NULL) {
-         sprintf  (t, "[%.20s]", u->c_name);
-         if (u->c_work != NULL)  snprintf (unit_answer, LEN_RECD, "FUNC entry  (%2d) : %-22.22s %3d  %c  work   %3d  %3d", i, t, u->c_line, u->c_type, u->WORK_BEG, u->WORK_END);
-         else                    snprintf (unit_answer, LEN_RECD, "FUNC entry  (%2d) : %-22.22s %3d  %c  non      -    -", i, t, u->c_line, u->c_type);
-      } else                     snprintf (unit_answer, LEN_RECD, "FUNC entry  (%2d) : %-22.22s   -  -  -        -    -", i, t);
+      /*> FUNCS_by_index     (i, &u, NULL, NULL, NULL);                                                                                                                              <* 
+       *> if (u != NULL) {                                                                                                                                                           <* 
+       *>    sprintf  (t, "[%.20s]", u->c_name);                                                                                                                                     <* 
+       *>    if (u->c_work != NULL)  snprintf (unit_answer, LEN_RECD, "FUNC entry  (%2d) : %-22.22s %3d  %c  work   %3d  %3d", i, t, u->c_line, u->c_type, u->c_beg, u->WORK_END);   <* 
+       *>    else                    snprintf (unit_answer, LEN_RECD, "FUNC entry  (%2d) : %-22.22s %3d  %c  non      -    -", i, t, u->c_line, u->c_type);                          <* 
+       *> } else                     snprintf (unit_answer, LEN_RECD, "FUNC entry  (%2d) : %-22.22s   -  -  -        -    -", i, t);                                                 <*/
    }
    else if (strcmp (a_question, "stats"     )     == 0) {
-      FUNCS_by_index     (i, &u, NULL, NULL, NULL);
-      if (u != NULL) {
-         sprintf  (t, "[%.20s]", u->c_name);
-         if (u->c_work != NULL) {
-            if (u->WORK_BEG    >= 0)  sprintf  (r, "%3d",     u->WORK_BEG);
-            if (u->WORK_END    >= 0)  sprintf  (s, "%3d",     u->WORK_END);
-            if (u->WORK_LVARS  >  0)  sprintf  (q, "%3d",     u->WORK_LVARS );
-         }
-         snprintf (unit_answer, LEN_RECD, "FUNC stats  (%2d) : %-22.22s     ·   · %3d   %3d %3d %3d %3d %3d %3d   %3d %s %s %s", i, t, u->COUNT_YLIBS, u->COUNT_LINES, u->COUNT_EMPTY, u->COUNT_DOCS, u->COUNT_DEBUG, u->COUNT_CODE, u->COUNT_SLOCL, u->c_line, r, s, q);
-      }  else
-         snprintf (unit_answer, LEN_RECD, "FUNC stats  (%2d) : %-22.22s     ·   ·   -     -   -   -   -   -   -     -   -   -   -", i, t);
+      /*> FUNCS_by_index     (i, &u, NULL, NULL, NULL);                                                                                                                                                                                   <* 
+       *> if (u != NULL) {                                                                                                                                                                                                                <* 
+       *>    sprintf  (t, "[%.20s]", u->c_name);                                                                                                                                                                                          <* 
+       *>    if (u->c_work != NULL) {                                                                                                                                                                                                     <* 
+       *>       if (u->WORK_BEG    >= 0)  sprintf  (r, "%3d",     u->WORK_BEG);                                                                                                                                                           <* 
+       *>       if (u->WORK_END    >= 0)  sprintf  (s, "%3d",     u->WORK_END);                                                                                                                                                           <* 
+       *>       if (u->WORK_LVARS  >  0)  sprintf  (q, "%3d",     u->WORK_LVARS );                                                                                                                                                        <* 
+       *>    }                                                                                                                                                                                                                            <* 
+       *>    snprintf (unit_answer, LEN_RECD, "FUNC stats  (%2d) : %-22.22s     ·   ·   %3d %3d %3d %3d %3d %3d   %3d %s %s %s", i, t, u->c_nlines, u->c_nempty, u->c_ndocs, u->c_ndebug, u->c_ncode, u->c_nslocl, u->c_line, r, s, q);   <* 
+       *> }  else                                                                                                                                                                                                                         <* 
+       *>    snprintf (unit_answer, LEN_RECD, "FUNC stats  (%2d) : %-22.22s     ·   ·   -     -   -   -   -   -   -     -   -   -   -", i, t);                                                                                            <*/
    }
    else if (strcmp (a_question, "units"     )     == 0) {
-      FUNCS_by_index     (i, &u, NULL, NULL, NULL);
-      if (u != NULL) {
-         sprintf  (t, "[%.20s]", u->c_name);
-         if (u->c_work != NULL) {
-            if (u->WORK_TUNIT  >  0)  sprintf  (r, "%3d",     u->WORK_TUNIT);
-            if (u->WORK_SUNIT  >  0)  sprintf  (s, "%3d",     u->WORK_SUNIT);
-            if (u->WORK_NUNIT  >  0)  sprintf  (q, "%3d",     u->WORK_NUNIT );
-         }
-      }
-      snprintf (unit_answer, LEN_RECD, "FUNC units  (%2d) : %-22.22s       %su   %ss   %sn", i, t, r, s, q);
+      /*> FUNCS_by_index     (i, &u, NULL, NULL, NULL);                                                            <* 
+       *> if (u != NULL) {                                                                                         <* 
+       *>    sprintf  (t, "[%.20s]", u->c_name);                                                                   <* 
+       *>    if (u->c_work != NULL) {                                                                              <* 
+       *>       if (u->WORK_TUNIT  >  0)  sprintf  (r, "%3d",     u->WORK_TUNIT);                                  <* 
+       *>       if (u->WORK_SUNIT  >  0)  sprintf  (s, "%3d",     u->WORK_SUNIT);                                  <* 
+       *>       if (u->WORK_NUNIT  >  0)  sprintf  (q, "%3d",     u->WORK_NUNIT );                                 <* 
+       *>    }                                                                                                     <* 
+       *> }                                                                                                        <* 
+       *> snprintf (unit_answer, LEN_RECD, "FUNC units  (%2d) : %-22.22s       %su   %ss   %sn", i, t, r, s, q);   <*/
    }
    /*---(complete)-----------------------*/
    return unit_answer;

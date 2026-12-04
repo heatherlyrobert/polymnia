@@ -420,7 +420,7 @@ LINE_count_debug        (tFILE *a_file, tFUNC *a_func, char a_recd [LEN_RECD], c
    int         l           =    0;
    char       *x_beg       = NULL;
    char       *p           = NULL;
-   char        x_abbr      =  '-';
+   uchar       x_abbr      =  '-';
    char        c           =    0;
    char        x_warn      =  '-';
    /*---(header)-------------------------*/
@@ -465,7 +465,7 @@ LINE_count_debug        (tFILE *a_file, tFUNC *a_func, char a_recd [LEN_RECD], c
    DEBUG_DATA   yLOG_note    (x_beg);
    rc = yURG_by_debug (x_beg, &x_abbr);
    DEBUG_DATA   yLOG_value   ("rc"        , rc);
-   if (rc < 0)  x_abbr = '¢';
+   if (rc < 0)  x_abbr = (uchar) '¢';
    DEBUG_DATA   yLOG_char    ("x_abbr"    , x_abbr);
    /*---(default)------------------------*/
    if (a_file != NULL) {
@@ -530,13 +530,13 @@ LINE_count_debug        (tFILE *a_file, tFUNC *a_func, char a_recd [LEN_RECD], c
    }
    /*---(save-back)----------------------*/
    DEBUG_DATA   yLOG_char    ("x_dmacro"  , x_dmacro);
-   if      (x_dmacro == '°')     x_dmacro = '°';
-   else if (x_dmacro == '!')     x_dmacro = '°';
-   else if (x_dmacro == '¢')     x_dmacro = '°';
-   else if (x_dmacro ==  0 )     x_dmacro = x_abbr;
-   else if (x_dmacro == '·')     x_dmacro = x_abbr;
-   else if (x_dmacro == '²')     x_dmacro = x_abbr;
-   else if (x_abbr   == '¢')     x_dmacro = '°';
+   if      (x_dmacro == (uchar) '°')     x_dmacro = '°';
+   else if (x_dmacro == (uchar) '!')     x_dmacro = '°';
+   else if (x_dmacro == (uchar) '¢')     x_dmacro = '°';
+   else if (x_dmacro == (uchar)  0 )     x_dmacro = x_abbr;
+   else if (x_dmacro == (uchar) '·')     x_dmacro = x_abbr;
+   else if (x_dmacro == (uchar) '²')     x_dmacro = x_abbr;
+   else if (x_abbr   == (uchar) '¢')     x_dmacro = '°';
    else if (x_dmacro == x_abbr)  x_dmacro = x_abbr;
    else                          x_dmacro = '°';
    DEBUG_DATA   yLOG_char    ("x_dmacro"  , x_dmacro);
@@ -1859,9 +1859,9 @@ LINE__fake              (int a_return, int a_intern, int a_ylib, tFUNC *c_func)
 {
    char        rce         =  -10;
    --rce;  if (c_func == NULL)  return rce;
-   c_func->WORK_RETURN  = a_return;
-   c_func->WORK_GFUNCS  = a_intern;
-   c_func->WORK_YLIB    = a_ylib;
+   /*> c_func->WORK_RETURN  = a_return;                                               <*/
+   /*> c_func->WORK_GFUNCS  = a_intern;                                               <*/
+   /*> c_func->WORK_YLIB    = a_ylib;                                                 <*/
    return 0;
 }
 
@@ -1877,36 +1877,36 @@ LINE__unit              (char *a_question, int i)
    snprintf (unit_answer, LEN_RECD, "DEBUG unit       : function number unknown");
    if (strcmp (a_question, "work"      )     == 0) {
       FUNCS_by_index     (i, &u, NULL, NULL, NULL);
-      if (u != NULL) {
-         sprintf  (t, "[%.20s]", u->c_name);
-         if (u->WORK_DCOUNT > 0)  sprintf (s, " %3dc", u->WORK_DCOUNT);
-         else                     sprintf (s, "   ·c");
-         ystrlcat (r, s, LEN_RECD);
-         if (u->WORK_DFREE  > 0)  sprintf (s, " %3df", u->WORK_DFREE );
-         else                     sprintf (s, "   ·f");
-         ystrlcat (r, s, LEN_RECD);
-         ystrlcat (r, "   ", LEN_RECD);
-         if (u->WORK_DLONG  > 0)  sprintf (s, " %3dn", u->WORK_DLONG );
-         else                     sprintf (s, "   ·n");
-         ystrlcat (r, s, LEN_RECD);
-         if (u->WORK_DSHORT > 0)  sprintf (s, " %3ds", u->WORK_DSHORT);
-         else                     sprintf (s, "   ·s");
-         ystrlcat (r, s, LEN_RECD);
-         if (u->WORK_DENTER > 0)  sprintf (s, " %3de", u->WORK_DENTER);
-         else                     sprintf (s, "   ·e");
-         ystrlcat (r, s, LEN_RECD);
-         if (u->WORK_DEXITR > 0)  sprintf (s, " %3dr", u->WORK_DEXITR);
-         else                     sprintf (s, "   ·r");
-         ystrlcat (r, s, LEN_RECD);
-         if (u->WORK_DEXIT  > 0)  sprintf (s, " %3dx", u->WORK_DEXIT );
-         else                     sprintf (s, "   ·x");
-         ystrlcat (r, s, LEN_RECD);
-         ystrlcat (r, "     ", LEN_RECD);
-         sprintf (s, " %c", u->STATS_DMACRO);
-         ystrlcat (r, s, LEN_RECD);
-         snprintf (unit_answer, LEN_RECD, "DEBUG work  (%2d) : %-22.22s  %s", i, t, r);
-      }  else
-         snprintf (unit_answer, LEN_RECD, "DEBUG work  (%2d) : %-22.22s    -c   -f      -n   -s   -e   -r   -x      -", i, t);
+      /*> if (u != NULL) {                                                                                                           <* 
+       *>    sprintf  (t, "[%.20s]", u->c_name);                                                                                     <* 
+       *>    if (u->WORK_DCOUNT > 0)  sprintf (s, " %3dc", u->WORK_DCOUNT);                                                          <* 
+       *>    else                     sprintf (s, "   ·c");                                                                          <* 
+       *>    ystrlcat (r, s, LEN_RECD);                                                                                              <* 
+       *>    if (u->WORK_DFREE  > 0)  sprintf (s, " %3df", u->WORK_DFREE );                                                          <* 
+       *>    else                     sprintf (s, "   ·f");                                                                          <* 
+       *>    ystrlcat (r, s, LEN_RECD);                                                                                              <* 
+       *>    ystrlcat (r, "   ", LEN_RECD);                                                                                          <* 
+       *>    if (u->WORK_DLONG  > 0)  sprintf (s, " %3dn", u->WORK_DLONG );                                                          <* 
+       *>    else                     sprintf (s, "   ·n");                                                                          <* 
+       *>    ystrlcat (r, s, LEN_RECD);                                                                                              <* 
+       *>    if (u->WORK_DSHORT > 0)  sprintf (s, " %3ds", u->WORK_DSHORT);                                                          <* 
+       *>    else                     sprintf (s, "   ·s");                                                                          <* 
+       *>    ystrlcat (r, s, LEN_RECD);                                                                                              <* 
+       *>    if (u->WORK_DENTER > 0)  sprintf (s, " %3de", u->WORK_DENTER);                                                          <* 
+       *>    else                     sprintf (s, "   ·e");                                                                          <* 
+       *>    ystrlcat (r, s, LEN_RECD);                                                                                              <* 
+       *>    if (u->WORK_DEXITR > 0)  sprintf (s, " %3dr", u->WORK_DEXITR);                                                          <* 
+       *>    else                     sprintf (s, "   ·r");                                                                          <* 
+       *>    ystrlcat (r, s, LEN_RECD);                                                                                              <* 
+       *>    if (u->WORK_DEXIT  > 0)  sprintf (s, " %3dx", u->WORK_DEXIT );                                                          <* 
+       *>    else                     sprintf (s, "   ·x");                                                                          <* 
+       *>    ystrlcat (r, s, LEN_RECD);                                                                                              <* 
+       *>    ystrlcat (r, "     ", LEN_RECD);                                                                                        <* 
+       *>    sprintf (s, " %c", u->STATS_DMACRO);                                                                                    <* 
+       *>    ystrlcat (r, s, LEN_RECD);                                                                                              <* 
+       *>    snprintf (unit_answer, LEN_RECD, "DEBUG work  (%2d) : %-22.22s  %s", i, t, r);                                          <* 
+       *> }  else                                                                                                                    <* 
+       *>    snprintf (unit_answer, LEN_RECD, "DEBUG work  (%2d) : %-22.22s    -c   -f      -n   -s   -e   -r   -x      -", i, t);   <*/
    }
    /*---(complete)-----------------------*/
    return unit_answer;

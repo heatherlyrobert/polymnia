@@ -429,7 +429,7 @@ GPL_report              (tPROJ* a_proj, tFILE *a_file, char a_ftype)
       DEBUG_INPT   yLOG_exit    (__FUNCTION__);
       return 0;
    }
-   ystrlcat (t, ystrlpadquick  (a_file->i_name, '<', '.', 30), LEN_RECD);
+   ystrlcat (t, yconv_pad_direct  (a_file->i_name, 30, '<', '.'), LEN_RECD);
    yURG_msg (' ', "##");
    yURG_msg (' ', "##---[[ %s · å%sæ ]]---------------------------------------------------------------------------------------------------------------------------------------------##", t, a_file->i_header);
    yURG_msg (' ', "##");

@@ -58,117 +58,117 @@ static int s_empty     =   0;
 /*====================------------------------------------====================*/
 static void  o___FUNCTION________o () { return; }
 
-char
-poly_units_by_func      (void)
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;           /* return code for errors         */
-   int         rc          =    0;           /* generic return code            */
-   char        x_recd      [LEN_RECD];      /* input record                   */
-   char        x_verb      [LEN_LABEL];
-   char        x_name      [LEN_TITLE];
-   tFUNC      *x_func      = NULL;
-   int         x_test      =    0;
-   int         x_scrp      =    0;
-   /*---(header)-------------------------*/
-   DEBUG_INPT   yLOG_enter   (__FUNCTION__);
-   /*---(quick calloff)------------------*/
-   DEBUG_INPT   yLOG_char    ("g_unit"    , my.g_unit);
-   if (my.g_unit != 'y') {
-      DEBUG_INPT   yLOG_exit    (__FUNCTION__);
-      return 0;
-   }
-   /*---(prepare)------------------------*/
-   rc = poly_shared_open ('u', NULL);
-   DEBUG_INPT   yLOG_value   ("create"    , rc);
-   --rce;  if (rc < 0) {
-      DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(walk tags)----------------------*/
-   while (1) {
-      /*---(read)------------------------*/
-      rc = poly_shared_read ('u', NULL, x_recd, NULL);
-      DEBUG_INPT   yLOG_value   ("read"      , rc);
-      if (rc < 0)  {
-         DEBUG_INPT   yLOG_note    ("reading of line failed or eof");
-         break;
-      }
-      /*> printf ("%4d[%s]\n", strlen (x_recd), x_recd);                              <*/
-      /*---(parse)-----------------------*/
-      rc = poly_shared_parse_unit (x_recd, x_verb, x_name);
-      DEBUG_INPT   yLOG_value   ("read"      , rc);
-      if (rc < 0)  {
-         DEBUG_INPT   yLOG_note    ("reading of line failed or eof");
-         break;
-      }
-      /*> printf ("%4d[%s]\n", strlen (x_name), x_name);                              <*/
-      /*---(test change)-----------------*/
-      if (strncmp (x_verb, "PREP", 4) == 0) {
-         DEBUG_INPT   yLOG_note    ("increment tests, continue");
-         ++x_test;
-         continue;
-      }
-      if (strncmp (x_verb, "SCRP", 4) == 0) {
-         DEBUG_INPT   yLOG_note    ("increment scripts, continue");
-         ++x_scrp;
-         continue;
-      }
-      /*---(idenfify function)-----------*/
-      rc = FUNCS_by_name     (x_name, &x_func, NULL, NULL, NULL);
-      DEBUG_INPT   yLOG_point   ("x_func"    , x_func);
-      if (x_func == NULL) {
-         DEBUG_INPT   yLOG_note    ("could not find function");
-         continue;
-      }
-      DEBUG_INPT   yLOG_info    ("function"  , x_func->c_name);
-      DEBUG_INPT   yLOG_point   ("project"   , x_func->c_file->i_proj);
-      DEBUG_INPT   yLOG_point   ("g_proj"    , my.g_proj);
-      /*---(verify the right project)-------*/
-      while (x_func->c_file->i_proj != my.g_proj) {
-         DEBUG_INPT   yLOG_note    ("project does not match, next function");
-         rc = FUNCS_by_cursor  ('>', &x_func, NULL, NULL, NULL);
-         DEBUG_INPT   yLOG_point   ("x_func"    , x_func);
-         if (rc < 0)                              break;
-         if (x_func == NULL)                     { rc = -1;  break; }
-         DEBUG_INPT   yLOG_info    ("name"      , x_func->c_name);
-         if (strcmp (x_name, x_func->c_name) != 0) { rc = -2;  break; }
-      }
-      if (rc < 0 || x_func == NULL) {
-         DEBUG_INPT   yLOG_note    ("could not find function in right project");
-         continue;
-      }
-      if (x_func->c_work == NULL) {
-         DEBUG_INPT   yLOG_note    ("function does not have WORK setup");
-         continue;
-      }
-      /*---(update counter)-----------------*/
-      if (x_test != x_func->WORK_TSAVE) {
-         DEBUG_INPT   yLOG_note    ("new unit file");
-         ++x_func->WORK_TUNIT;
-         x_func->WORK_TSAVE = x_test;
-      }
-      if (x_scrp != x_func->WORK_SSAVE) {
-         DEBUG_INPT   yLOG_note    ("new script");
-         ++x_func->WORK_SUNIT;
-         x_func->WORK_SSAVE = x_scrp;
-      }
-      ++x_func->WORK_NUNIT;
-      DEBUG_INPT   yLOG_note    ("incrementing unit test count");
-      /*---(done)------------------------*/
-   }
-   /*---(wrapup)-------------------------*/
-   rc = poly_shared_close ('u');
-   DEBUG_INPT   yLOG_value   ("cleanup"   , rc);
-   /*> printf ("poly_shared_close %d\n", rc);                                         <*/
-   --rce;  if (rc < 0) {
-      DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(complete)-----------------------*/
-   DEBUG_INPT   yLOG_exit    (__FUNCTION__);
-   return 0;
-}
+/*> char                                                                                        <* 
+ *> poly_units_by_func      (void)                                                              <* 
+ *> {                                                                                           <* 
+ *>    /+---(locals)-----------+-----+-----+-+/                                                 <* 
+ *>    char        rce         =  -10;           /+ return code for errors         +/           <* 
+ *>    int         rc          =    0;           /+ generic return code            +/           <* 
+ *>    char        x_recd      [LEN_RECD];      /+ input record                   +/            <* 
+ *>    char        x_verb      [LEN_LABEL];                                                     <* 
+ *>    char        x_name      [LEN_TITLE];                                                     <* 
+ *>    tFUNC      *x_func      = NULL;                                                          <* 
+ *>    int         x_test      =    0;                                                          <* 
+ *>    int         x_scrp      =    0;                                                          <* 
+ *>    /+---(header)-------------------------+/                                                 <* 
+ *>    DEBUG_INPT   yLOG_enter   (__FUNCTION__);                                                <* 
+ *>    /+---(quick calloff)------------------+/                                                 <* 
+ *>    DEBUG_INPT   yLOG_char    ("g_unit"    , my.g_unit);                                     <* 
+ *>    if (my.g_unit != 'y') {                                                                  <* 
+ *>       DEBUG_INPT   yLOG_exit    (__FUNCTION__);                                             <* 
+ *>       return 0;                                                                             <* 
+ *>    }                                                                                        <* 
+ *>    /+---(prepare)------------------------+/                                                 <* 
+ *>    rc = poly_shared_open ('u', NULL);                                                       <* 
+ *>    DEBUG_INPT   yLOG_value   ("create"    , rc);                                            <* 
+ *>    --rce;  if (rc < 0) {                                                                    <* 
+ *>       DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);                                        <* 
+ *>       return rce;                                                                           <* 
+ *>    }                                                                                        <* 
+ *>    /+---(walk tags)----------------------+/                                                 <* 
+ *>    while (1) {                                                                              <* 
+ *>       /+---(read)------------------------+/                                                 <* 
+ *>       rc = poly_shared_read ('u', NULL, x_recd, NULL);                                      <* 
+ *>       DEBUG_INPT   yLOG_value   ("read"      , rc);                                         <* 
+ *>       if (rc < 0)  {                                                                        <* 
+ *>          DEBUG_INPT   yLOG_note    ("reading of line failed or eof");                       <* 
+ *>          break;                                                                             <* 
+ *>       }                                                                                     <* 
+ *>       /+> printf ("%4d[%s]\n", strlen (x_recd), x_recd);                              <+/   <* 
+ *>       /+---(parse)-----------------------+/                                                 <* 
+ *>       rc = poly_shared_parse_unit (x_recd, x_verb, x_name);                                 <* 
+ *>       DEBUG_INPT   yLOG_value   ("read"      , rc);                                         <* 
+ *>       if (rc < 0)  {                                                                        <* 
+ *>          DEBUG_INPT   yLOG_note    ("reading of line failed or eof");                       <* 
+ *>          break;                                                                             <* 
+ *>       }                                                                                     <* 
+ *>       /+> printf ("%4d[%s]\n", strlen (x_name), x_name);                              <+/   <* 
+ *>       /+---(test change)-----------------+/                                                 <* 
+ *>       if (strncmp (x_verb, "PREP", 4) == 0) {                                               <* 
+ *>          DEBUG_INPT   yLOG_note    ("increment tests, continue");                           <* 
+ *>          ++x_test;                                                                          <* 
+ *>          continue;                                                                          <* 
+ *>       }                                                                                     <* 
+ *>       if (strncmp (x_verb, "SCRP", 4) == 0) {                                               <* 
+ *>          DEBUG_INPT   yLOG_note    ("increment scripts, continue");                         <* 
+ *>          ++x_scrp;                                                                          <* 
+ *>          continue;                                                                          <* 
+ *>       }                                                                                     <* 
+ *>       /+---(idenfify function)-----------+/                                                 <* 
+ *>       rc = FUNCS_by_name     (x_name, &x_func, NULL, NULL, NULL);                           <* 
+ *>       DEBUG_INPT   yLOG_point   ("x_func"    , x_func);                                     <* 
+ *>       if (x_func == NULL) {                                                                 <* 
+ *>          DEBUG_INPT   yLOG_note    ("could not find function");                             <* 
+ *>          continue;                                                                          <* 
+ *>       }                                                                                     <* 
+ *>       DEBUG_INPT   yLOG_info    ("function"  , x_func->c_name);                             <* 
+ *>       DEBUG_INPT   yLOG_point   ("project"   , x_func->c_file->i_proj);                     <* 
+ *>       DEBUG_INPT   yLOG_point   ("g_proj"    , my.g_proj);                                  <* 
+ *>       /+---(verify the right project)-------+/                                              <* 
+ *>       while (x_func->c_file->i_proj != my.g_proj) {                                         <* 
+ *>          DEBUG_INPT   yLOG_note    ("project does not match, next function");               <* 
+ *>          rc = FUNCS_by_cursor  ('>', &x_func, NULL, NULL, NULL);                            <* 
+ *>          DEBUG_INPT   yLOG_point   ("x_func"    , x_func);                                  <* 
+ *>          if (rc < 0)                              break;                                    <* 
+ *>          if (x_func == NULL)                     { rc = -1;  break; }                       <* 
+ *>          DEBUG_INPT   yLOG_info    ("name"      , x_func->c_name);                          <* 
+ *>          if (strcmp (x_name, x_func->c_name) != 0) { rc = -2;  break; }                     <* 
+ *>       }                                                                                     <* 
+ *>       if (rc < 0 || x_func == NULL) {                                                       <* 
+ *>          DEBUG_INPT   yLOG_note    ("could not find function in right project");            <* 
+ *>          continue;                                                                          <* 
+ *>       }                                                                                     <* 
+ *>       /+> if (x_func->c_work == NULL) {                                               <*    <* 
+ *>        *>    DEBUG_INPT   yLOG_note    ("function does not have WORK setup");         <*    <* 
+ *>        *>    continue;                                                                <*    <* 
+ *>        *> }                                                                           <+/   <* 
+ *>       /+---(update counter)-----------------+/                                              <* 
+ *>       /+> if (x_test != x_func->WORK_TSAVE) {                                         <*    <* 
+ *>        *>    DEBUG_INPT   yLOG_note    ("new unit file");                             <*    <* 
+ *>        *>    ++x_func->WORK_TUNIT;                                                    <*    <* 
+ *>        *>    x_func->WORK_TSAVE = x_test;                                             <*    <* 
+ *>        *> }                                                                           <+/   <* 
+ *>       /+> if (x_scrp != x_func->WORK_SSAVE) {                                         <*    <* 
+ *>        *>    DEBUG_INPT   yLOG_note    ("new script");                                <*    <* 
+ *>        *>    ++x_func->WORK_SUNIT;                                                    <*    <* 
+ *>        *>    x_func->WORK_SSAVE = x_scrp;                                             <*    <* 
+ *>        *> }                                                                           <+/   <* 
+ *>       /+> ++x_func->WORK_NUNIT;                                                       <+/   <* 
+ *>       DEBUG_INPT   yLOG_note    ("incrementing unit test count");                           <* 
+ *>       /+---(done)------------------------+/                                                 <* 
+ *>    }                                                                                        <* 
+ *>    /+---(wrapup)-------------------------+/                                                 <* 
+ *>    rc = poly_shared_close ('u');                                                            <* 
+ *>    DEBUG_INPT   yLOG_value   ("cleanup"   , rc);                                            <* 
+ *>    /+> printf ("poly_shared_close %d\n", rc);                                         <+/   <* 
+ *>    --rce;  if (rc < 0) {                                                                    <* 
+ *>       DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);                                        <* 
+ *>       return rce;                                                                           <* 
+ *>    }                                                                                        <* 
+ *>    /+---(complete)-----------------------+/                                                 <* 
+ *>    DEBUG_INPT   yLOG_exit    (__FUNCTION__);                                                <* 
+ *>    return 0;                                                                                <* 
+ *> }                                                                                           <*/
 
 char
 UNITS__empty            (char a_recd [LEN_RECD])
@@ -195,7 +195,7 @@ UNITS__empty            (char a_recd [LEN_RECD])
    }
    /*---(catch)--------------------------*/
    s_empty += 1;
-   DEBUG_DATA   yLOG_value   ("s_equal"   , s_equal);
+   DEBUG_DATA   yLOG_value   ("s_empty"   , s_empty);
    /*---(complete)-----------------------*/
    DEBUG_INPT   yLOG_exit    (__FUNCTION__);
    return 1;
@@ -340,10 +340,10 @@ UNITS__title            (tFILE *a_file, char a_type, char a_recd [LEN_RECD])
    }
    DEBUG_INPT   yLOG_info    ("t"         , t);
    if (a_type == 'S') {
-      if (strcmp (x_ref, "··") == 0) sprintf (x_label, "%-10.10s·%02d······%02d" , ystrlpadquick (t, '<', '.', 14), x_nscrp, x_nmajor);
-      else                           sprintf (x_label, "%-10.10s·%02d/%-2.2s···%02d" , ystrlpadquick (t, '<', '.', 14), x_nscrp, x_ref, x_nmajor);
+      if (strcmp (x_ref, "··") == 0) sprintf (x_label, "%-10.10s·%02d······%02d" , yconv_pad_direct (t, 14, '<', '.'), x_nscrp, x_nmajor);
+      else                           sprintf (x_label, "%-10.10s·%02d/%-2.2s···%02d" , yconv_pad_direct (t, 14, '<', '.'), x_nscrp, x_ref, x_nmajor);
    }
-   else                sprintf (x_label, "%-1.1s>·%-12.12s····%02d", x_ref, ystrlpadquick (t, '<', '.', 14), x_nmajor);
+   else                sprintf (x_label, "%-1.1s>·%-12.12s····%02d", x_ref, yconv_pad_direct (t, 14, '<', '.'), x_nmajor);
    ystrldchg (x_label, ' ', '_', LEN_LABEL);
    DEBUG_INPT   yLOG_info    ("x_label"   , x_label);
    /*---(complete)-----------------------*/
@@ -442,29 +442,7 @@ UNITS__major            (tFILE *a_file, int a_line, tFUNC **b_scrp, char a_recd 
 }
 
 char
-UNITS__all              (tFILE *a_file, int a_line, tFUNC *a_func, char a_recd [LEN_RECD])
-{
-   /*---(locals)-----------+-----+-----+-*/
-   char        rce         =  -10;
-   /*---(header)-------------------------*/
-   DEBUG_INPT   yLOG_enter   (__FUNCTION__);
-   /*---(defense)------------------------*/
-   DEBUG_INPT   yLOG_point   ("a_file"    , a_file);
-   --rce;  if (a_file == NULL) {
-      DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
-   /*---(add to totals)------------------*/
-   ++(a_file->i_proj->j_nlines);
-   ++(a_file->i_nlines);
-   if (a_func != NULL) ++(a_func->c_nlines);
-   /*---(complete)-----------------------*/
-   DEBUG_INPT   yLOG_exit    (__FUNCTION__);
-   return 1;
-}
-
-char
-UNITS__docs             (tFILE *a_file, int a_line, tFUNC **b_func, char a_recd [LEN_RECD])
+UNITS__docs             (tFILE *a_file, int a_line, tFUNC *a_func, char a_recd [LEN_RECD])
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
@@ -496,6 +474,7 @@ UNITS__cond             (tFILE *a_file, int a_line, tFUNC *a_scrp, char a_recd [
 {
    /*---(locals)-----------+-----+-----+-*/
    char        rce         =  -10;
+   char        rc          =    0;
    char        x_recd      [LEN_RECD] = "";
    /*---(header)-------------------------*/
    DEBUG_INPT   yLOG_enter   (__FUNCTION__);
@@ -506,11 +485,11 @@ UNITS__cond             (tFILE *a_file, int a_line, tFUNC *a_scrp, char a_recd [
       return rce;
    }
    DEBUG_INPT   yLOG_info    ("->i_name"  , a_file->i_name);
-   DEBUG_INPT   yLOG_point   ("b_func"    , b_func);
-   --rce;  if (b_func == NULL) {
-      DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
-      return rce;
-   }
+   /*> DEBUG_INPT   yLOG_point   ("b_func"    , b_func);                              <*/
+   /*> --rce;  if (b_func == NULL) {                                                  <* 
+    *>    DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);                              <* 
+    *>    return rce;                                                                 <* 
+    *> }                                                                              <*/
    DEBUG_INPT   yLOG_point   ("a_recd"    , a_recd);
    --rce;  if (a_recd == NULL) {
       DEBUG_INPT   yLOG_exitr   (__FUNCTION__, rce);
@@ -619,10 +598,10 @@ UNITS__classify         (tFILE *a_file, tFUNC *a_func, int a_line, char *a_recd)
    l = strlen (a_recd);
    /*---(add a line)------------------*/
    DEBUG_INPT   yLOG_note    ("found empty");
-   ++(my.COUNT_LINES);
-   ++(a_file->i_proj->COUNT_LINES);
-   ++(a_file->COUNT_LINES);
-   if (a_func != NULL)  ++(a_func->COUNT_LINES);
+   ++(my.g_nlines);
+   ++(a_file->i_proj->j_nlines);
+   ++(a_file->i_nlines);
+   if (a_func != NULL)  ++(a_func->c_nlines);
    /*---(tag verbs)-------------------*/
    if (l > 10) {
       if      (strncmp (a_recd, "PREP "   , 5) == 0)  g = 'y';
@@ -638,43 +617,42 @@ UNITS__classify         (tFILE *a_file, tFUNC *a_func, int a_line, char *a_recd)
    /*---(empties)---------------------*/
    if (l <= 0) {
       DEBUG_INPT   yLOG_note    ("found empty");
-      ++my.COUNT_EMPTY;
-      ++(a_file->i_proj->COUNT_EMPTY);
-      ++(a_file->COUNT_EMPTY);
-      if (a_func != NULL)  ++(a_func->COUNT_EMPTY);
+      ++my.g_nempty;
+      ++(a_file->i_proj->j_nempty);
+      ++(a_file->i_nempty);
+      if (a_func != NULL)  ++(a_func->c_nempty);
    }
    /*---(comments)--------------------*/
    else if (a_recd [0] == '#') {
       DEBUG_INPT   yLOG_note    ("found comment");
-      ++(my.COUNT_DOCS);
-      ++(a_file->i_proj->COUNT_DOCS);
-      ++(a_file->COUNT_DOCS);
-      if (a_func != NULL)  ++(a_func->COUNT_DOCS);
+      ++(my.g_ndocs);
+      ++(a_file->i_proj->j_ndocs);
+      ++(a_file->i_ndocs);
+      if (a_func != NULL)  ++(a_func->c_ndocs);
    }
    /*---(breaks/debugging)------------*/
    else if (g == 'y') {
       DEBUG_INPT   yLOG_note    ("found debugging");
-      ++(my.COUNT_DEBUG);
-      ++(a_file->i_proj->COUNT_DEBUG);
-      ++(a_file->COUNT_DEBUG);
-      if (a_func != NULL)  ++(a_func->COUNT_DEBUG);
+      ++(my.g_ndebug);
+      ++(a_file->i_proj->j_ndebug);
+      ++(a_file->i_ndebug);
+      if (a_func != NULL)  ++(a_func->c_ndebug);
    }
    /*---(others)----------------------*/
    else {
       DEBUG_INPT   yLOG_note    ("found code");
-      ++(my.COUNT_CODE);
-      ++(a_file->i_proj->COUNT_CODE);
-      ++(a_file->COUNT_CODE);
-      if (a_func != NULL)  ++(a_func->COUNT_CODE);
-      ++(my.COUNT_SLOCL);
-      ++(a_file->i_proj->COUNT_SLOCL);
-      ++(a_file->COUNT_SLOCL);
-      if (a_func != NULL)  ++(a_func->COUNT_SLOCL);
+      ++(my.g_ncode);
+      ++(a_file->i_proj->j_ncode);
+      ++(a_file->i_ncode);
+      if (a_func != NULL)  ++(a_func->c_ncode);
+      ++(my.g_nslocl);
+      ++(a_file->i_proj->j_nslocl);
+      ++(a_file->i_nslocl);
+      if (a_func != NULL)  ++(a_func->c_nslocl);
    }
    /*---(update lines)-------------------*/
    if (a_func != NULL && a_line > a_func->c_end) {
       a_func->c_end      = a_line;
-      a_func->WORK_END = a_line;
    }
    /*---(complete)-----------------------*/
    DEBUG_INPT   yLOG_exit    (__FUNCTION__);

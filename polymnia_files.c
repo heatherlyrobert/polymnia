@@ -79,10 +79,9 @@ FILES__wipe        (tFILE *a_dst)
    a_dst->i_importance  [0] = '\0';
    a_dst->i_complexity  [0] = '\0';
    a_dst->i_grade       [0] = '\0';
-   /*---(stats)-------------*/
-   /*> poly_cats_counts_clear (a_dst->counts);                                        <*/
    /*---(counts)------------*/
    a_dst->i_nfunc         =    0;
+   a_dst->i_ndivs         =    0;
    /*---(lines)-------------*/
    a_dst->i_nlines        =    0;
    a_dst->i_nempty        =    0;
@@ -148,6 +147,7 @@ FILES__memory           (tFILE *a_file)
    yENV_check_spacer ();
    /*---(counts)-------------------------*/
    yENV_check_num    (a_file->i_nfunc);
+   yENV_check_num    (a_file->i_ndivs);
    yENV_check_spacer ();
    /*---(lines)--------------------------*/
    yENV_check_num    (a_file->i_nlines);
@@ -207,6 +207,7 @@ FILES_rando             (tFILE *a_dst)
    strcpy (a_dst->i_grade      , "grade");
    /*---(counts)-------------------------*/
    a_dst->i_nfunc         =    4;
+   a_dst->i_ndivs         =    5;
    /*---(lines)--------------------------*/
    a_dst->i_nlines        =    6;
    a_dst->i_nempty        =    7;
@@ -396,6 +397,7 @@ static struct {
    { '-' , POLY_UNIT    , "unit_data.unit"   , "unit test global data"                 , 'U' , 'X' },
    /*---(project related)--------------------------------------------------------------------------*/
    { 'P' , POLY_HEAD    , ""                 , "project headers"                       , 'P' , 'H' },
+   { 'P' , POLY_UVER    , ""                 , "project specialty headers"             , 'P' , 'I' },
    { 'P' , POLY_CODE    , ""                 , "project source files"                  , 'P' , 'S' },
    { 'P' , POLY_MUNIT   , ""                 , "project non-koios unit tests"          , 'U' , 'M' },
    { 'P' , POLY_UNIT    , ""                 , "project koios unit test scripts"       , 'U' , 'T' },
@@ -672,18 +674,18 @@ FILES_remove            (tFILE **b_old)
    }
    DEBUG_DATA   yLOG_info    ("->i_name"    , x_file->i_name);
    /*---(remove line counts first)-------*/
-   x_file->i_proj->COUNT_LINES -= x_file->COUNT_LINES;
-   x_file->i_proj->COUNT_EMPTY -= x_file->COUNT_EMPTY;
-   x_file->i_proj->COUNT_DOCS  -= x_file->COUNT_DOCS ;
-   x_file->i_proj->COUNT_DEBUG -= x_file->COUNT_DEBUG;
-   x_file->i_proj->COUNT_CODE  -= x_file->COUNT_CODE ;
-   x_file->i_proj->COUNT_SLOCL -= x_file->COUNT_SLOCL;
-   my.COUNT_LINES            -= x_file->COUNT_LINES;
-   my.COUNT_EMPTY            -= x_file->COUNT_EMPTY;
-   my.COUNT_DOCS             -= x_file->COUNT_DOCS ;
-   my.COUNT_DEBUG            -= x_file->COUNT_DEBUG;
-   my.COUNT_CODE             -= x_file->COUNT_CODE ;
-   my.COUNT_SLOCL            -= x_file->COUNT_SLOCL;
+   x_file->i_proj->j_nlines -= x_file->i_nlines;
+   x_file->i_proj->j_nempty -= x_file->i_nempty;
+   x_file->i_proj->j_ndocs  -= x_file->i_ndocs ;
+   x_file->i_proj->j_ndebug -= x_file->i_ndebug;
+   x_file->i_proj->j_ncode  -= x_file->i_ncode ;
+   x_file->i_proj->j_nslocl -= x_file->i_nslocl;
+   my.g_nlines              -= x_file->i_nlines;
+   my.g_nempty              -= x_file->i_nempty;
+   my.g_ndocs               -= x_file->i_ndocs ;
+   my.g_ndebug              -= x_file->i_ndebug;
+   my.g_ncode               -= x_file->i_ncode ;
+   my.g_nslocl              -= x_file->i_nslocl;
    /*---(purge assigned tags)------------*/
    DEBUG_DATA   yLOG_point   ("->proj"    , x_file->i_proj);
    if (x_file->i_proj != NULL) {
@@ -966,8 +968,9 @@ FILES__single_char      (char a_name [LEN_TITLE], char *r_type, char r_mans [LEN
          DEBUG_INPT   yLOG_exit    (__FUNCTION__);
          return 0;
       }
-      if (strstr (a_name, "_uver.h") != NULL)  x_type = POLY_UVER;
-      else                                     x_type = POLY_HEAD;
+      if      (strstr (a_name, "_uver.h") != NULL)  x_type = POLY_UVER;
+      else if (strstr (a_name, "_solo.h") != NULL)  x_type = POLY_UVER;
+      else                                          x_type = POLY_HEAD;
       break;
    case 'c' :
       DEBUG_INPT   yLOG_note    ("found a c-source file");
@@ -1094,7 +1097,7 @@ FILES__filter           (char a_name [LEN_TITLE], char c_units, char *r_type, ch
    DEBUG_INPT   yLOG_info    ("a_name"     , a_name);
    /*---(hidden)-------------------------*/
    if (a_name [0] == '.') {
-      DEBUG_INPT   yLOG_note    ("ignore hiddle files");
+      DEBUG_INPT   yLOG_note    ("ignore hidden files");
       DEBUG_INPT   yLOG_exit    (__FUNCTION__);
       return 0;
    }
@@ -1470,7 +1473,7 @@ FILES_in_proj_list      (tPROJ *a_proj)
    char        x_type      =  '·';
    strcpy (unit_answer, "");
    if (a_proj == NULL) return "(null proj)";
-   ystrlcat (unit_answer, ystrlpadquick  (a_proj->j_name, '<', '.', 20), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_proj->j_name, 20, '<', '.'), LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
    u = a_proj;
    v = u->j_ihead;
@@ -1479,7 +1482,7 @@ FILES_in_proj_list      (tPROJ *a_proj)
       ystrlcat (unit_answer, "(no files)", LEN_RECD);
       return unit_answer;
    }
-   ystrlcat (unit_answer, ystrl4quick ((double) c, '>', ',', 0, '-', '.', '´', '-',  3), LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) c,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    c = 0;
    while (v != NULL) {
       x_type = v->i_type;
@@ -1494,7 +1497,7 @@ FILES_in_proj_list      (tPROJ *a_proj)
    }
    if (c > 0) {
       ystrlcat (unit_answer, "  [", LEN_RECD);
-      ystrlcat (unit_answer, ystrl4quick ((double) c, '>', ',', 0, '-', '.', '´', '-',  3), LEN_RECD);
+      ystrlcat (unit_answer, yconv_4direct (NULL, (double) c,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
       ystrlcat (unit_answer, "]  Ï", LEN_RECD);
    }
    return unit_answer;
@@ -1513,10 +1516,13 @@ FILES_entry             (tFILE *a_file)
    char        r           [LEN_DESC]  = "(null)";
    if (a_file == NULL) {
       DATA__unit_format (
-            /* master */  "(n/a)", '-', "´", "´",
-            /* counts */  -1, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-            /* files  */  0, 0, 0, "´", "´",
-            /* lines  */  -2, -2, -2, -2, -2);
+            /* master  */  "(n/a)", '-', "´", "´",
+            /* objects */  -1, 0, 0, 0,
+            /* lines   */  0, 0, 0, 0, 0, 0, 0,
+            /* contain */  0, 0, 0, "´", "´",
+            /* lines   */  -2, -2, -2, -2, -2,
+            /* require */  0, 0, 0, "(null)", "(null)",
+            /* provide */  0, 0, 0, "(null)", "(null)");
       return unit_answer;
    }
    u = a_file;
@@ -1529,10 +1535,13 @@ FILES_entry             (tFILE *a_file)
       v = u->i_ctail; while (v != NULL) { ++x_back; v = v->c_prev; }
    }
    DATA__unit_format (
-         /* master */  u->i_proj->j_name, u->i_type, u->i_name, "´", 
-         /* counts */  -1, -1, u->i_nfunc, u->i_nlines, u->i_nempty, u->i_ndocs , u->i_ndebug, u->i_ncode , u->i_nslocl, u->i_ndata ,
-         /* files  */  c, x_fore, x_back, s, r,
-         /* lines  */  -2, -2, -2, -2, -2);
+         /* master  */  u->i_proj->j_name, u->i_type, u->i_name, "´", 
+         /* objects */  -1, -1, u->i_nfunc, u->i_ndivs,
+         /* lines   */  u->i_nlines, u->i_nempty, u->i_ndocs , u->i_ndebug, u->i_ncode , u->i_nslocl, u->i_ndata ,
+         /* contain */  c, x_fore, x_back, s, r,
+         /* lines   */  -2, -2, -2, -2, -2,
+         /* require */  0, 0, 0, "(null)", "(null)",
+         /* provide */  0, 0, 0, "(null)", "(null)");
    return unit_answer;
 }
 
@@ -1593,9 +1602,9 @@ FILES__unit_by_proj     (tPROJ *a_proj, char a_dir)
          v = u->i_chead; while (v != NULL) { ++x_fore; v = v->c_next; }
          v = u->i_ctail; while (v != NULL) { ++x_back; v = v->c_prev; }
       }
-      /*> snprintf (unit_answer, LEN_RECD, "%-20.20s  %c  %-30.30s  ´·····························    - %3d %3d  %3d %3d %3d %3d %3d %3d  Ï  %3dc %3dc %3db  h=%-30.30s  t=%-30.30s  Ï     ´p    ·b    ·e  Ï",   <* 
-       *>       a_proj->j_name, u->i_type, u->i_name,                                                                                                                                                            <* 
-       *>       u->COUNT_FUNCS, u->COUNT_YLIBS, u->COUNT_LINES, u->COUNT_EMPTY, u->COUNT_DOCS, u->COUNT_DEBUG, u->COUNT_CODE, u->COUNT_SLOCL,                                                                    <* 
+      /*> snprintf (unit_answer, LEN_RECD, "%-20.20s  %c  %-30.30s  ´·····························    - %3d  %3d %3d %3d %3d %3d %3d  Ï  %3dc %3dc %3db  h=%-30.30s  t=%-30.30s  Ï     ´p    ·b    ·e  Ï",   <* 
+       *>       a_proj->i_name, u->i_type, u->i_name,                                                                                                                                                            <* 
+       *>       u->i_nfunc, u->i_nlines, u->i_nempty, u->i_ndocs, u->i_ndebug, u->i_ncode, u->i_nslocl,                                                                    <* 
        *>       u->i_ccount, x_fore, x_back, s, r);                                                                                                                                                              <*/
    }
    return unit_answer;
@@ -1721,14 +1730,13 @@ FILES_line              (tFILE *a_file, char a_style, char a_use, char a_pre, in
    /*---(statistics)---------------------*/
    if (strchr ("sLaA", a_style) != NULL) {
       if (a_file != NULL) {
-         if (a_file->COUNT_FUNCS > 0)  ystrl4main (a_file->COUNT_FUNCS, x_funcs, 0, 'c', '-', LEN_TERSE);
-         if (a_file->COUNT_YLIBS > 0)  ystrl4main (a_file->COUNT_YLIBS, x_ylibs, 0, 'c', '-', LEN_TERSE);
-         if (a_file->COUNT_LINES > 0)  ystrl4main (a_file->COUNT_LINES, x_lines, 0, 'c', '-', LEN_TERSE);
-         if (a_file->COUNT_EMPTY > 0)  ystrl4main (a_file->COUNT_EMPTY, x_empty, 0, 'c', '-', LEN_TERSE);
-         if (a_file->COUNT_DOCS  > 0)  ystrl4main (a_file->COUNT_DOCS , x_docs , 0, 'c', '-', LEN_TERSE);
-         if (a_file->COUNT_DEBUG > 0)  ystrl4main (a_file->COUNT_DEBUG, x_debug, 0, 'c', '-', LEN_TERSE);
-         if (a_file->COUNT_CODE  > 0)  ystrl4main (a_file->COUNT_CODE , x_code , 0, 'c', '-', LEN_TERSE);
-         if (a_file->COUNT_SLOCL > 0)  ystrl4main (a_file->COUNT_SLOCL, x_slocl, 0, 'c', '-', LEN_TERSE);
+         if (a_file->i_nfunc  > 0)  yconv_4main (NULL, a_file->i_nfunc , LEN_TERSE, 'F', '?', '0', x_funcs);
+         if (a_file->i_nlines > 0)  yconv_4main (NULL, a_file->i_nlines, LEN_TERSE, 'F', '?', '0', x_lines);
+         if (a_file->i_nempty > 0)  yconv_4main (NULL, a_file->i_nempty, LEN_TERSE, 'F', '?', '0', x_empty);
+         if (a_file->i_ndocs  > 0)  yconv_4main (NULL, a_file->i_ndocs , LEN_TERSE, 'F', '?', '0', x_docs );
+         if (a_file->i_ndebug > 0)  yconv_4main (NULL, a_file->i_ndebug, LEN_TERSE, 'F', '?', '0', x_debug);
+         if (a_file->i_ncode  > 0)  yconv_4main (NULL, a_file->i_ncode , LEN_TERSE, 'F', '?', '0', x_code );
+         if (a_file->i_nslocl > 0)  yconv_4main (NULL, a_file->i_nslocl, LEN_TERSE, 'F', '?', '0', x_slocl);
       }
       switch (x_type) {
       case 'h' :
@@ -1752,9 +1760,9 @@ FILES_line              (tFILE *a_file, char a_style, char a_use, char a_pre, in
    /*---(memory)-------------------------*/
    if (strchr ("aAf"  , a_style) != NULL) {
       if (a_file != NULL) {
-         if (a_file->COUNT_TEXT  > 0)  ystrl4main (a_file->COUNT_TEXT , x_text , 0, 'c', '-', LEN_TERSE);
-         if (a_file->COUNT_DATA  > 0)  ystrl4main (a_file->COUNT_DATA , x_data , 0, 'c', '-', LEN_TERSE);
-         if (a_file->COUNT_BSS   > 0)  ystrl4main (a_file->COUNT_BSS  , x_bss  , 0, 'c', '-', LEN_TERSE);
+         if (a_file->i_text  > 0)  yconv_4main (NULL, a_file->i_text , LEN_TERSE, 'F', '?', '0', x_text );
+         if (a_file->i_data  > 0)  yconv_4main (NULL, a_file->i_data , LEN_TERSE, 'F', '?', '0', x_data );
+         if (a_file->i_bss   > 0)  yconv_4main (NULL, a_file->i_bss  , LEN_TERSE, 'F', '?', '0', x_bss  );
       }
       switch (x_type) {
       case 'h' : sprintf (t, "---text-- ---data-- ---bss---  ");  break;
@@ -1797,7 +1805,7 @@ FILES__unit_funcs       (tFILE *a_file)
    v = u->i_chead;
    c = u->i_ccount;
    if (v      == NULL) return "(no funcs)";
-   ystrlcat (unit_answer, ystrl4quick ((double) c, '>', ',', 0, '-', '.', '´', '-',  2), LEN_RECD);
+   ystrlcat (unit_answer, yconv_4direct (NULL, (double) c,  2, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    while (v != NULL) {
       ystrlcat (unit_answer, "  ", LEN_RECD);
       ystrlcat (unit_answer, v->c_name, LEN_RECD);
@@ -1838,7 +1846,7 @@ FILES__unit             (char *a_question, int i)
       FILES_by_index     (i, &u);
       if (u != NULL) {
          sprintf  (t, "[%.20s]", u->i_name);
-         snprintf (unit_answer, LEN_RECD, "FILE stats  (%2d) : %-22.22s     · %3d %3d   %3d %3d %3d %3d %3d %3d", i, t, u->COUNT_FUNCS, u->COUNT_YLIBS, u->COUNT_LINES, u->COUNT_EMPTY, u->COUNT_DOCS, u->COUNT_DEBUG, u->COUNT_CODE, u->COUNT_SLOCL);
+         snprintf (unit_answer, LEN_RECD, "FILE stats  (%2d) : %-22.22s     · %3d   %3d %3d %3d %3d %3d %3d", i, t, u->i_nfunc, u->i_nlines, u->i_nempty, u->i_ndocs, u->i_ndebug, u->i_ncode, u->i_nslocl);
       } else {
          snprintf (unit_answer, LEN_RECD, "FILE stats  (%2d) : []                         ·   -   -     -   -   -   -   -   -", i);
       }
@@ -1862,7 +1870,7 @@ FILES__unit             (char *a_question, int i)
       FILES_by_index     (i, &u);
       if (u != NULL) {
          sprintf  (t, "[%.20s]", u->i_name);
-         snprintf (unit_answer, LEN_RECD, "FILE foot   (%2d) : %-22.22s   %7d text, %7d data, %7d bss", i, t, u->COUNT_TEXT, u->COUNT_DATA, u->COUNT_BSS);
+         snprintf (unit_answer, LEN_RECD, "FILE foot   (%2d) : %-22.22s   %7d text, %7d data, %7d bss", i, t, u->i_text, u->i_data, u->i_bss);
       } else {
          snprintf (unit_answer, LEN_RECD, "FILE foot   (%2d) : []                             - text,       - data,       - bss", i);
       }
