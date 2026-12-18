@@ -2447,10 +2447,10 @@ EXTERN_entry           (tEXTERN *a_extern)
       return "´···················  ´  ´·····························  ´  ´  ´  ··´ ··´ ··´  Ï";
    }
    strcpy (unit_answer, "");
-   ystrlcat (unit_answer, yconv_pad_direct  (a_extern->t_header, 20, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_extern->t_header, 20, '<', '.', '*'), LEN_RECD);
    sprintf (t, "  %c  ", a_extern->t_group);
    ystrlcat (unit_answer, t   , LEN_RECD);
-   ystrlcat (unit_answer, yconv_pad_direct  (a_extern->t_name  , 30, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_extern->t_name  , 30, '<', '.', '*'), LEN_RECD);
    sprintf (t, "  %c  %c  %c  ", a_extern->t_type, a_extern->t_cat, a_extern->t_sub);
    ystrlcat (unit_answer, t   , LEN_RECD);
    ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_extern->t_total,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);

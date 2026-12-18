@@ -78,8 +78,8 @@
 /*········· ··········· ´·····························´········································*/
 #define     P_VERMAJOR  "1.--, working excellent, keep improving"
 #define     P_VERMINOR  "1.3-, another hard run at updates"
-#define     P_VERNUM    "1.3o"
-#define     P_VERTXT    "moved all applicable ystr... to yconv... and it runs (NOT unit-tested)"
+#define     P_VERNUM    "1.3p"
+#define     P_VERTXT    "fixed yconv_padn_direct calls to include a_clear"
 /*········· ··········· ´·····························´········································*/
 #define     P_PRIORITY  "direct, simple, brief, vigorous, and lucid (h.w. fowler)"
 #define     P_PRINCIPLE "[grow a set] and build your wings on the way down (r. bradbury)"

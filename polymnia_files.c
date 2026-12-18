@@ -1473,7 +1473,7 @@ FILES_in_proj_list      (tPROJ *a_proj)
    char        x_type      =  '·';
    strcpy (unit_answer, "");
    if (a_proj == NULL) return "(null proj)";
-   ystrlcat (unit_answer, yconv_pad_direct  (a_proj->j_name, 20, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_proj->j_name, 20, '<', '.', '*'), LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
    u = a_proj;
    v = u->j_ihead;

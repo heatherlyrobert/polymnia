@@ -329,7 +329,7 @@ GRAPH_add               (tFUNC *a_provides, int a_line, tFUNC *a_requires, tGRAP
    x_new->w_pline = a_line;
    x_new->w_seq   = ++s_total;
    /*---(sort key)-----------------------*/
-   sprintf (x_new->w_sort, "%s%-s", yconv_pad_direct  (a_provides->c_name, 30, '<', '.'), yconv_4direct (NULL, (double) a_provides->c_nreq ,  6, '<', 'F', '0', '?', '.', 'b', '?'));
+   sprintf (x_new->w_sort, "%s%-s", yconv_pad_direct  (a_provides->c_name, 30, '<', '.', '*'), yconv_4direct (NULL, (double) a_provides->c_nreq ,  6, '<', 'F', '0', '?', '.', 'b', '?'));
    DEBUG_DATA   yLOG_info    ("sort key"  , x_new->w_sort);
    /*---(into btree)---------------------*/
    rc = ySORT_hook (B_GRAPH , x_new, x_new->w_sort, &x_new->w_btree);
@@ -425,22 +425,22 @@ GRAPH__entry_detail     (int a_seq, char a_provides [LEN_TITLE], int a_pcount, c
    ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_seq   ,  5, '<', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
 
    ystrlcat (unit_answer, "  Ï  PRO  ", LEN_RECD);
-   ystrlcat (unit_answer, yconv_pad_direct  (a_provides, 20, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_provides, 20, '<', '.', '*'), LEN_RECD);
    ystrlcat (unit_answer, " #à", LEN_RECD);
    ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_pcount,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    ystrlcat (unit_answer, " [à", LEN_RECD);
-   ystrlcat (unit_answer, yconv_pad_direct  (a_phead , 20, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_phead , 20, '<', '.', '*'), LEN_RECD);
    ystrlcat (unit_answer, " ]à", LEN_RECD);
-   ystrlcat (unit_answer, yconv_pad_direct  (a_ptail , 20, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_ptail , 20, '<', '.', '*'), LEN_RECD);
 
    ystrlcat (unit_answer, "  Ï  REQ  ", LEN_RECD);
-   ystrlcat (unit_answer, yconv_pad_direct  (a_requires, 20, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_requires, 20, '<', '.', '*'), LEN_RECD);
    ystrlcat (unit_answer, " #à", LEN_RECD);
    ystrlcat (unit_answer, yconv_4direct (NULL, (double) a_rcount,  3, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    ystrlcat (unit_answer, " [à", LEN_RECD);
-   ystrlcat (unit_answer, yconv_pad_direct  (a_rhead , 20, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_rhead , 20, '<', '.', '*'), LEN_RECD);
    ystrlcat (unit_answer, " ]à", LEN_RECD);
-   ystrlcat (unit_answer, yconv_pad_direct  (a_rtail , 20, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_rtail , 20, '<', '.', '*'), LEN_RECD);
 
    ystrlcat (unit_answer, "  Ï", LEN_RECD);
    return unit_answer;

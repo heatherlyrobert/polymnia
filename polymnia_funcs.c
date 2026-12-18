@@ -1395,7 +1395,7 @@ FUNCS_in_file_list      (tFILE *a_file)
    /*---(defense)------------------------*/
    if (a_file == NULL) return "(null file)";
    /*---(leader)-------------------------*/
-   ystrlcat (unit_answer, yconv_pad_direct  (a_file->i_name, 30, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_file->i_name, 30, '<', '.', '*'), LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
    /*---(prepare)------------------------*/
    u = a_file;
@@ -1492,7 +1492,7 @@ FUNCS_header            (tFUNC *a_func)
    tFUNC      *u           = NULL;
    if (a_func == NULL) {
       DATA__unit_prefix ("(n/a)", '-', "´", "´");
-      ystrlcat (unit_answer, yconv_pad_direct  ("´", 144, '<', '.'), LEN_RECD);
+      ystrlcat (unit_answer, yconv_pad_direct  ("´", 144, '<', '.', '*'), LEN_RECD);
       ystrlcat (unit_answer, "  Ï", LEN_RECD);
       return unit_answer;
    }

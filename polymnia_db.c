@@ -748,13 +748,13 @@ DATA__unit_prefix       (char a_proj [LEN_LABEL], char a_ftype, char a_file [LEN
    char        x_ftype     [LEN_SHORT] = "";
    strcpy   (unit_answer, "");
    sprintf (x_ftype, "%c", ychrvisible (a_ftype));
-   ystrlcat (unit_answer, yconv_pad_direct  (a_proj, 20, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_proj, 20, '<', '.', '*'), LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
    ystrlcat (unit_answer, x_ftype, LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
-   ystrlcat (unit_answer, yconv_pad_direct  (a_file, 30, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_file, 30, '<', '.', '*'), LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
-   ystrlcat (unit_answer, yconv_pad_direct  (a_func, 30, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_func, 30, '<', '.', '*'), LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
 
    return 0;
@@ -772,13 +772,13 @@ DATA__unit_format       (char a_proj [LEN_LABEL], char a_ftype, char a_file [LEN
 
    /*---(master)-------------------------*/
 
-   ystrlcat (unit_answer, yconv_pad_direct  (a_proj, 20, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_proj, 20, '<', '.', '*'), LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
    ystrlcat (unit_answer, x_ftype, LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
-   ystrlcat (unit_answer, yconv_pad_direct  (a_file, 30, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_file, 30, '<', '.', '*'), LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
-   ystrlcat (unit_answer, yconv_pad_direct  (a_func, 30, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_func, 30, '<', '.', '*'), LEN_RECD);
    ystrlcat (unit_answer, "  ", LEN_RECD);
 
    /*---(object counts)------------------*/
@@ -819,9 +819,9 @@ DATA__unit_format       (char a_proj [LEN_LABEL], char a_ftype, char a_file [LEN
    ystrlcat (unit_answer, "b  ", LEN_RECD);
 
    ystrlcat (unit_answer, "h=", LEN_RECD);
-   ystrlcat (unit_answer, yconv_pad_direct  (a_hhead, 30, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_hhead, 30, '<', '.', '*'), LEN_RECD);
    ystrlcat (unit_answer, "  t=", LEN_RECD);
-   ystrlcat (unit_answer, yconv_pad_direct  (a_htail, 30, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_htail, 30, '<', '.', '*'), LEN_RECD);
 
    /*---(location)-----------------------*/
 
@@ -858,9 +858,9 @@ DATA__unit_format       (char a_proj [LEN_LABEL], char a_ftype, char a_file [LEN
    ystrlcat (unit_answer, "b  ", LEN_RECD);
 
    ystrlcat (unit_answer, "h=", LEN_RECD);
-   ystrlcat (unit_answer, yconv_pad_direct  (a_rhead, 30, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_rhead, 30, '<', '.', '*'), LEN_RECD);
    ystrlcat (unit_answer, "  t=", LEN_RECD);
-   ystrlcat (unit_answer, yconv_pad_direct  (a_rtail, 30, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_rtail, 30, '<', '.', '*'), LEN_RECD);
 
    /*---(provides)-----------------------*/
 
@@ -873,9 +873,9 @@ DATA__unit_format       (char a_proj [LEN_LABEL], char a_ftype, char a_file [LEN
    ystrlcat (unit_answer, "b  ", LEN_RECD);
 
    ystrlcat (unit_answer, "h=", LEN_RECD);
-   ystrlcat (unit_answer, yconv_pad_direct  (a_phead, 30, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_phead, 30, '<', '.', '*'), LEN_RECD);
    ystrlcat (unit_answer, "  t=", LEN_RECD);
-   ystrlcat (unit_answer, yconv_pad_direct  (a_ptail, 30, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (a_ptail, 30, '<', '.', '*'), LEN_RECD);
 
    /*---(end)----------------------------*/
 

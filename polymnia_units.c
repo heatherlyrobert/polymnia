@@ -340,10 +340,10 @@ UNITS__title            (tFILE *a_file, char a_type, char a_recd [LEN_RECD])
    }
    DEBUG_INPT   yLOG_info    ("t"         , t);
    if (a_type == 'S') {
-      if (strcmp (x_ref, "··") == 0) sprintf (x_label, "%-10.10s·%02d······%02d" , yconv_pad_direct (t, 14, '<', '.'), x_nscrp, x_nmajor);
-      else                           sprintf (x_label, "%-10.10s·%02d/%-2.2s···%02d" , yconv_pad_direct (t, 14, '<', '.'), x_nscrp, x_ref, x_nmajor);
+      if (strcmp (x_ref, "··") == 0) sprintf (x_label, "%-10.10s·%02d······%02d" , yconv_pad_direct (t, 14, '<', '.', '*'), x_nscrp, x_nmajor);
+      else                           sprintf (x_label, "%-10.10s·%02d/%-2.2s···%02d" , yconv_pad_direct (t, 14, '<', '.', '*'), x_nscrp, x_ref, x_nmajor);
    }
-   else                sprintf (x_label, "%-1.1s>·%-12.12s····%02d", x_ref, yconv_pad_direct (t, 14, '<', '.'), x_nmajor);
+   else                sprintf (x_label, "%-1.1s>·%-12.12s····%02d", x_ref, yconv_pad_direct (t, 14, '<', '.', '*'), x_nmajor);
    ystrldchg (x_label, ' ', '_', LEN_LABEL);
    DEBUG_INPT   yLOG_info    ("x_label"   , x_label);
    /*---(complete)-----------------------*/

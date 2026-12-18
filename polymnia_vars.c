@@ -137,9 +137,9 @@ STRUC__by_cursor        (char a_dir)
    strcpy   (unit_answer, "");
    ystrlcat (unit_answer, yconv_4direct (NULL, (double) n + 1                 ,  2, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    ystrlcat (unit_answer, " ", LEN_RECD);
-   ystrlcat (unit_answer, yconv_pad_direct  (s_strucs [n].s_name         , 30, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (s_strucs [n].s_name         , 30, '<', '.', '*'), LEN_RECD);
    ystrlcat (unit_answer, " ", LEN_RECD);
-   ystrlcat (unit_answer, yconv_pad_direct  (s_strucs [n].s_file->i_name , 30, '<', '.'), LEN_RECD);
+   ystrlcat (unit_answer, yconv_pad_direct  (s_strucs [n].s_file->i_name , 30, '<', '.', '*'), LEN_RECD);
    ystrlcat (unit_answer, " ", LEN_RECD);
    ystrlcat (unit_answer, yconv_4direct (NULL, (double) s_strucs [n].s_line   ,  4, '>', 'F', '0', '?', '.', 'b', '?'), LEN_RECD);
    ystrlcat (unit_answer, " ", LEN_RECD);
